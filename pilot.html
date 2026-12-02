@@ -32,7 +32,30 @@
   #market-layout .card{width:100%;min-width:0;max-width:none;margin:0;padding:clamp(18px,2.5vw,32px);border:0;background:transparent;}
   #scr-game.card{grid-column:1;grid-row:1;position:sticky;top:8px;}
   #market-layout .market-side{grid-column:2;grid-row:1;border-left:1px solid var(--line);align-self:stretch;}
-  .step-prompt{border-left:3px solid var(--accent);padding:6px 0 6px 14px;font-weight:600;color:var(--accent-dark);}
+  #market-layout[data-guiding] #scr-game{position:relative;top:auto;}
+  #market-layout[data-guiding]::before{
+    content:"";position:fixed;inset:0;z-index:5;background:rgba(27,43,40,.34);
+    backdrop-filter:blur(1.5px);
+  }
+  .trade-controls{position:relative;width:fit-content;max-width:100%;margin:10px auto 16px;}
+  #market-layout[data-guiding] .trade-controls{z-index:6;}
+  #market-layout[data-guiding] #trade-btn{box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--accent-dark);}
+  .trade-tip{
+    position:absolute;left:calc(100% + 18px);top:50%;transform:translateY(-50%);
+    width:268px;padding:14px 18px;border:1px solid var(--line);border-radius:6px;
+    background:var(--card);box-shadow:0 6px 24px rgba(20,38,35,.16);text-align:left;
+  }
+  .trade-tip::before{
+    content:"";position:absolute;left:-7px;top:calc(50% - 6px);width:12px;height:12px;
+    transform:rotate(45deg);background:var(--card);border:solid var(--line);border-width:0 0 1px 1px;
+  }
+  .trade-tip .eyebrow{display:block;margin:0 0 4px;}
+  .trade-tip p{margin:0;line-height:1.45;}
+  @media(max-width:760px){
+    #market-layout[data-guiding] .trade-controls{width:min(300px,100%);display:grid;justify-items:center;gap:16px;}
+    .trade-tip{position:relative;inset:auto;transform:none;width:100%;}
+    .trade-tip::before{left:calc(50% - 6px);top:-7px;border-width:1px 0 0 1px;}
+  }
   #final-balance{font:2.4rem var(--display);font-variant-numeric:tabular-nums;}
   #pause-overlay{position:absolute; inset:0; background:rgba(246,247,249,.97); border-radius:var(--radius);
                  display:flex; align-items:center; justify-content:center; z-index:5; padding:24px;}
@@ -102,7 +125,7 @@
   .gate-rules{margin:16px 0 0;font-size:.92rem;}
   .gate-rules summary{color:var(--accent-dark);cursor:pointer;font-weight:600;}
   .gate-rules p{margin:8px 0;}
-  #gate-heading:focus,#ready-heading:focus{outline:none;}
+  #gate-heading:focus,#ready-heading:focus,#tutorial-heading:focus{outline:none;}
   #gate-ready{
     position:fixed;inset:0;margin:auto;width:min(400px,calc(100% - 32px));max-height:calc(100dvh - 32px);
     padding:clamp(22px,4vw,36px);border:1px solid var(--line);border-top:3px solid var(--accent);
@@ -138,7 +161,7 @@
   .badge.out{background:var(--badge-out);color:var(--sell);}
   #chart{width:100%;height:clamp(185px,34vh,310px);background:#fff;display:block;border-bottom:1px solid var(--line);}
   #trade-btn{
-    display:block; min-width:182px; min-height:52px; margin:10px auto 16px; padding:12px 22px; font-size:1.05rem; font-weight:750;
+    display:block; min-width:182px; min-height:52px; padding:12px 22px; font-size:1.05rem; font-weight:750;
     border:none; border-radius:999px; cursor:pointer; color:#fff; letter-spacing:.02em;
     user-select:none;
   }
@@ -169,7 +192,7 @@
     #market-layout[data-view="scr-gate"] #scr-game{padding:8px 18px;background:var(--card);}
     #market-layout[data-view="scr-gate"] #practice-banner{margin:0;padding:0;border:0;}
     #market-layout[data-view="scr-gate"] #game-header,
-    #market-layout[data-view="scr-gate"] #trade-btn{display:none;}
+    #market-layout[data-view="scr-gate"] .trade-controls{display:none;}
     #market-layout[data-view="scr-gate"] #chart{
       --thumbnail-height:clamp(56px,13vh,88px);
       height:var(--thumbnail-height);width:min(100%,calc(var(--thumbnail-height) * var(--practice-aspect,2.4)));
@@ -258,11 +281,10 @@
 <!-- ============ 2. INSTRUCTIONS ============ -->
 <div id="market-layout" class="hidden">
 <section id="scr-instructions" class="card market-side hidden">
-  <h1>Try the market game</h1>
-  <p>You will now play a simulated market game. You start with <strong>$10,000 in virtual money</strong>, invested in the market. When the price changes, the value of your investment changes with it.</p>
+  <h1 id="tutorial-heading" tabindex="-1">Try the market game</h1>
+  <p id="practice-intro">You start with <strong>$10,000 in virtual money</strong>, invested in the market. The chart shows how the price changes.</p>
   <p><span class="bonus-text"></span></p>
-  <p id="tutorial-prompt" class="step-prompt" aria-live="polite"></p>
-  <button class="primary hidden" id="start-practice-btn">Start free practice</button>
+  <button class="primary hidden" id="start-practice-btn" type="button">Start free practice</button>
 </section>
 
 <!-- ============ 3. GAME (practice and real) ============ -->
@@ -287,7 +309,13 @@
       <div><span class="badge in" id="status-badge">INVESTED</span></div>
     </div>
   </div>
-  <button id="trade-btn" class="sell" type="button">SELL · Move to cash</button>
+  <div class="trade-controls" id="trade-controls">
+    <button id="trade-btn" class="sell" type="button">SELL · Move to cash</button>
+    <div class="trade-tip hidden" id="trade-tip" role="status" aria-atomic="true">
+      <span class="eyebrow" id="tutorial-step-label"></span>
+      <p id="tutorial-prompt"></p>
+    </div>
+  </div>
   <canvas id="chart" aria-label="Market price over time. The ring marks the current price."></canvas>
   <div id="pause-overlay" class="hidden">
     <div class="pause-box">
@@ -313,10 +341,10 @@
     </fieldset>
 
     <fieldset class="gate-field">
-      <legend>2. For the bonus, which balance must you beat by <span class="bonus-margin"></span> or more?</legend>
+      <legend>2. For the bonus, what do we compare your final balance with?</legend>
       <div class="radio-list">
         <label><input type="radio" name="gate2" value="a"> My starting balance of $10,000.</label>
-        <label><input type="radio" name="gate2" value="b"> The second account’s final balance.</label>
+        <label><input type="radio" name="gate2" value="b"> What my $10,000 would be worth if I never traded.</label>
       </div>
     </fieldset>
 
@@ -331,7 +359,8 @@
     <details class="gate-rules" id="gate-rules">
       <summary>Review the game rules</summary>
       <p>SELL moves all your money into cash. BUY puts it back into the market.</p>
-      <p><span class="bonus-text"></span> The balance shown in the game is virtual.</p>
+      <p><span class="bonus-text"></span></p>
+      <p id="bonus-example"></p>
     </details>
     <p class="warn hidden" role="alert" id="gate-warn">Check your answers and try again. You can review the game rules here.</p>
     <button class="primary" id="gate-btn">Check answers</button>
@@ -586,7 +615,7 @@
    4. Fill ETHICS_APPROVAL_NUMBER after approval and confirm the contact details.
    ================================================================ */
 const CONFIG = {
-  STUDY_VERSION: "study1-pilot-v2.1",
+  STUDY_VERSION: "study1-pilot-v2.2",
   PHASE: "pilot",                // pilot copy: data are marked as pilot data and the feedback question is shown
   // Google Apps Script Web App URL (see study1_datasheet.gs):
   DATA_URL: "https://script.google.com/macros/s/AKfycbxZTmVdA1Ju-YtHPJiy19_hgCn9gMQB7_dRDiIJSfKUcxEXhkAyPur1saIk0o9dgSQHsg/exec",
@@ -765,10 +794,11 @@ if (CONFIG.ETHICS_APPROVAL_NUMBER) {
   document.getElementById("ethics-approval").textContent = " Approval number: " + CONFIG.ETHICS_APPROVAL_NUMBER + ".";
 }
 function bonusText() {
-  return `A second account keeps its $10,000 in the market for the whole game. Finish $${CONFIG.GAIN_THRESHOLD} or more ahead of it to earn a ${money(CONFIG.BONUS_FLAT)} bonus.`;
+  return `We work out what your $10,000 would be worth at the end if you stayed invested the whole game. If you finish at least $${CONFIG.GAIN_THRESHOLD} above that amount, you earn a ${money(CONFIG.BONUS_FLAT)} bonus.`;
 }
 document.querySelectorAll(".bonus-text").forEach(el => el.textContent = bonusText());
-document.querySelectorAll(".bonus-margin").forEach(el => el.textContent = "$" + CONFIG.GAIN_THRESHOLD);
+document.getElementById("bonus-example").textContent =
+  `For example, if staying invested would leave you with $10,200, you would need at least ${fmt$(10200 + CONFIG.GAIN_THRESHOLD)} to earn the bonus.`;
 document.querySelectorAll(".session-duration").forEach(el => el.textContent = TEST_MODE ? "30 seconds" : "3 minutes");
 
 /* ================================================================
@@ -1270,16 +1300,35 @@ function renderTutorial() {
   tick = step * stride;
   if (step === 1) { invested = false; cash = 10000; units = 0; }
   if (step === 2) units = 10000 / activePrices[stride];
+  const guiding = step < 2;
+  const instructions = document.getElementById("scr-instructions");
+  const startPractice = document.getElementById("start-practice-btn");
   practiceBanner.textContent = "Guided practice";
-  document.getElementById("tutorial-prompt").textContent = [
-    "Press SELL above the chart to move your money into cash.",
-    "The market price moved. Your cash stayed at $10,000. Now press BUY to invest again.",
-    "Your balance now moves with the market. Try the button on your own in free practice."
-  ][step];
-  document.getElementById("start-practice-btn").classList.toggle("hidden", step !== 2);
-  tradeBtn.disabled = step === 2;
+  marketLayout.toggleAttribute("data-guiding", guiding);
+  instructions.inert = guiding;
+  document.getElementById("trade-tip").classList.toggle("hidden", !guiding);
+  startPractice.classList.toggle("hidden", guiding);
+  tradeBtn.disabled = !guiding;
   hudInvested = null;
   resizeCanvas(); updateHud(); drawChart();
+  if (guiding) {
+    document.getElementById("tutorial-step-label").textContent = `Guided practice · ${step + 1} of 2`;
+    document.getElementById("tutorial-prompt").textContent = step === 0
+      ? "You start with $10,000 in virtual money, all invested. Click SELL to move it all into cash."
+      : "Your cash stayed at $10,000 while the price moved. Click BUY to invest it all again.";
+    tradeBtn.setAttribute("aria-describedby", "tutorial-prompt");
+    tradeBtn.focus({ preventScroll: true });
+    document.getElementById("trade-controls").scrollIntoView({ block: "nearest" });
+  } else {
+    tradeBtn.removeAttribute("aria-describedby");
+    const heading = document.getElementById("tutorial-heading");
+    heading.textContent = "Ready for free practice?";
+    document.getElementById("practice-intro").textContent =
+      "You’re invested again. Try buying and selling on your own. Practice does not count toward your bonus.";
+    startPractice.textContent = `Start ${PRACTICE_SEC_EFF}-second practice`;
+    heading.focus({ preventScroll: true });
+    instructions.scrollIntoView({ block: "nearest" });
+  }
 }
 
 function setSessionHelp(stage) {
