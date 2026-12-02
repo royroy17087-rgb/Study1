@@ -38,8 +38,11 @@
     backdrop-filter:blur(1.5px);
   }
   .trade-controls{position:relative;width:fit-content;max-width:100%;margin:10px auto 16px;}
-  #market-layout[data-guiding] .trade-controls{z-index:6;}
-  #market-layout[data-guiding] #trade-btn{box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--accent-dark);}
+  .tutorial-target{position:relative;z-index:6;}
+  .stat.tutorial-target,.trade-controls.tutorial-target #trade-btn,.tutorial-target #chart{
+    box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--accent-dark);
+  }
+  .stat.tutorial-target{background:var(--card);border-radius:3px;}
   .trade-tip{
     position:absolute;left:calc(100% + 18px);top:50%;transform:translateY(-50%);
     width:268px;padding:14px 18px;border:1px solid var(--line);border-radius:6px;
@@ -51,10 +54,33 @@
   }
   .trade-tip .eyebrow{display:block;margin:0 0 4px;}
   .trade-tip p{margin:0;line-height:1.45;}
+  .trade-tip button.primary{margin-top:10px;padding:7px 16px;}
+  .trade-tip button:focus-visible{outline:2px solid var(--accent-dark);outline-offset:2px;}
+  #chart-area.tutorial-target .trade-tip{
+    position:relative;inset:auto;transform:none;width:min(340px,100%);margin:16px auto 0;
+  }
+  #chart-area .trade-tip::before{
+    left:calc(50% + var(--marker-offset) - 6px);top:-7px;border-width:1px 0 0 1px;
+  }
+  #chart-area.tutorial-target::before,#chart-area.tutorial-target::after{
+    content:"";position:absolute;left:var(--marker-x);pointer-events:none;
+  }
+  #chart-area.tutorial-target::before{
+    top:var(--marker-y);width:24px;height:24px;border:1px solid var(--accent);
+    border-radius:50%;transform:translate(-50%,-50%);
+  }
+  #chart-area.tutorial-target::after{
+    top:calc(var(--marker-y) + 12px);height:var(--leader-height);border-left:1px dashed var(--accent);
+  }
+  @media(max-height:450px){
+    #chart-area.tutorial-target #chart{height:min(40dvh,185px);}
+  }
   @media(max-width:760px){
-    #market-layout[data-guiding] .trade-controls{width:min(300px,100%);display:grid;justify-items:center;gap:16px;}
+    .trade-controls.tutorial-target{width:min(300px,100%);display:grid;justify-items:center;gap:16px;}
     .trade-tip{position:relative;inset:auto;transform:none;width:100%;}
     .trade-tip::before{left:calc(50% - 6px);top:-7px;border-width:1px 0 0 1px;}
+    .stat .trade-tip{position:absolute;left:var(--tip-left);top:calc(100% + 16px);width:min(268px,calc(100vw - 32px));}
+    .stat .trade-tip::before{left:calc(var(--tip-arrow) - 6px);}
   }
   #final-balance{font:2.4rem var(--display);font-variant-numeric:tabular-nums;}
   #pause-overlay{position:absolute; inset:0; background:rgba(246,247,249,.97); border-radius:var(--radius);
@@ -291,12 +317,12 @@
 <section id="scr-game" class="card hidden">
   <div id="practice-banner" class="hidden">Practice round</div>
   <div id="game-header">
-    <div class="stat">
+    <div class="stat" id="money-stat">
       <div class="lab">Your money (virtual)</div>
       <div class="val" id="pf-val">$10,000</div>
       <div class="delta" id="pf-delta">0.0% since start</div>
     </div>
-    <div class="stat">
+    <div class="stat" id="price-stat">
       <div class="lab">Market price</div>
       <div class="val" id="px-val">100.00</div>
       <div class="delta" id="px-delta">0.0% since start</div>
@@ -311,12 +337,15 @@
   </div>
   <div class="trade-controls" id="trade-controls">
     <button id="trade-btn" class="sell" type="button">SELL · Move to cash</button>
-    <div class="trade-tip hidden" id="trade-tip" role="status" aria-atomic="true">
+    <div class="trade-tip hidden" id="trade-tip">
       <span class="eyebrow" id="tutorial-step-label"></span>
-      <p id="tutorial-prompt"></p>
+      <p id="tutorial-prompt" aria-live="polite"></p>
+      <button class="primary" id="tutorial-continue" type="button" aria-describedby="tutorial-step-label tutorial-prompt">Continue</button>
     </div>
   </div>
-  <canvas id="chart" aria-label="Market price over time. The ring marks the current price."></canvas>
+  <div id="chart-area">
+    <canvas id="chart" aria-label="Market price over time. The ring marks the current price. The dollar amount beside it is your virtual balance."></canvas>
+  </div>
   <div id="pause-overlay" class="hidden">
     <div class="pause-box">
       <h1>Game paused</h1>
@@ -615,7 +644,7 @@
    4. Fill ETHICS_APPROVAL_NUMBER after approval and confirm the contact details.
    ================================================================ */
 const CONFIG = {
-  STUDY_VERSION: "study1-pilot-v2.2",
+  STUDY_VERSION: "study1-pilot-v2.3",
   PHASE: "pilot",                // pilot copy: data are marked as pilot data and the feedback question is shown
   // Google Apps Script Web App URL (see study1_datasheet.gs):
   DATA_URL: "https://script.google.com/macros/s/AKfycbxZTmVdA1Ju-YtHPJiy19_hgCn9gMQB7_dRDiIJSfKUcxEXhkAyPur1saIk0o9dgSQHsg/exec",
@@ -926,8 +955,28 @@ document.getElementById("decline-btn").addEventListener("click", () => {
 /* ================================================================
    2. Instructions, practice, comprehension gate
    ================================================================ */
+const tutorialSteps = [
+  { target: "money-stat", event: "tutorialMoney", prompt: "You start with $10,000 in virtual money. This is where you can see how much you have." },
+  { target: "price-stat", event: "tutorialPrice", prompt: "This is the current market price. While your money is invested, its value rises and falls with this price." },
+  { target: "chart-area", event: "tutorialChart", prompt: "The line tracks the market price. The ring marks the current price. The dollar amount beside it is your balance." },
+  { target: "trade-controls", event: "tutorialSell", prompt: "Your money is invested. Click SELL to move it all into cash." },
+  { target: "trade-controls", event: "tutorialBuy", prompt: "Your cash stayed at $10,000 while the price moved. Click BUY to invest it all again." }
+];
+const tutorialTip = document.getElementById("trade-tip");
+const tutorialContinue = document.getElementById("tutorial-continue");
+function advanceTutorial() {
+  const step = tutorialSteps[state.tutorialStep];
+  stamp(step.event);
+  state.tutorialStep++;
+  renderTutorial();
+  saveProgress();
+}
+tutorialContinue.addEventListener("click", () => {
+  const step = tutorialSteps[state.tutorialStep];
+  if (currentScreen === "scr-instructions" && step && step.target !== "trade-controls") advanceTutorial();
+});
 document.getElementById("start-practice-btn").addEventListener("click", () => {
-  if (currentScreen !== "scr-instructions" || state.tutorialStep !== 2) return;
+  if (currentScreen !== "scr-instructions" || state.tutorialStep !== tutorialSteps.length) return;
   stamp("practiceStart");
   show("scr-game");
   startSession("practice");
@@ -1047,6 +1096,7 @@ function resizeCanvas() {
 }
 window.addEventListener("resize", () => {
   if (activeDisplay.length && canvas.offsetWidth) { resizeCanvas(); drawChart(); }
+  if (marketLayout.hasAttribute("data-guiding")) positionTutorialTip();
 });
 
 const LEAD = 0.67;  // Leave room beside the live price for the portfolio label.
@@ -1114,6 +1164,13 @@ function drawChart() {
     ctx.beginPath(); ctx.arc(X(gc), Y(c.price), 4, 0, 2 * Math.PI); ctx.fill();
   }
   const x = X(gTick), y = Y(activeDisplay[gTick]);
+  if (canvas.parentElement.classList.contains("tutorial-target")) {
+    const style = canvas.parentElement.style;
+    style.setProperty("--marker-x", x + "px");
+    style.setProperty("--marker-y", y + "px");
+    style.setProperty("--marker-offset", (x - w / 2) + "px");
+    style.setProperty("--leader-height", Math.max(0, h - y - 2) + "px");
+  }
   ctx.fillStyle = "#fff"; ctx.strokeStyle = "#174b43"; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(x, y, 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
   ctx.font = "bold 13px sans-serif";
@@ -1189,11 +1246,8 @@ tradeBtn.addEventListener("keyup", e => {
   if (e.key === " " || e.key === "Enter") { e.preventDefault(); lastKeyPress = performance.now(); }
 });
 tradeBtn.addEventListener("click", e => {
-  if (currentScreen === "scr-instructions" && e.detail > 0 && state.tutorialStep < 2) {
-    state.tutorialStep++;
-    stamp(state.tutorialStep === 1 ? "tutorialSell" : "tutorialBuy");
-    renderTutorial();
-    saveProgress();
+  if (currentScreen === "scr-instructions") {
+    if (e.detail > 0 && tutorialSteps[state.tutorialStep]?.target === "trade-controls") advanceTutorial();
     return;
   }
   if (!gameTimer) return;
@@ -1291,36 +1345,59 @@ function prepareMarket(which) {
   clock.acc = 0; clock.running = false;
 }
 
-// The guided steps use only the practice path. Each click advances the example
-// by three seconds, so the effect on cash or invested money is visible.
+function positionTutorialTip() {
+  const target = tutorialTip.parentElement;
+  const rect = target.getBoundingClientRect();
+  if (target.classList.contains("stat") && window.matchMedia("(max-width:760px)").matches) {
+    const width = tutorialTip.getBoundingClientRect().width;
+    const center = rect.left + rect.width / 2;
+    const left = Math.max(16, Math.min(center - width / 2, window.innerWidth - 16 - width));
+    tutorialTip.style.setProperty("--tip-left", (left - rect.left) + "px");
+    tutorialTip.style.setProperty("--tip-arrow", (center - left) + "px");
+  }
+  const tip = tutorialTip.getBoundingClientRect();
+  const top = Math.min(rect.top, tip.top) - 10;
+  const bottom = Math.max(rect.bottom, tip.bottom) + 10;
+  if (bottom > window.innerHeight) window.scrollBy(0, bottom - window.innerHeight);
+  else if (top < 0) window.scrollBy(0, top);
+}
+
+// Reading the display holds the practice path still. Each guided order then
+// advances it by three seconds to show what happened to the participant's money.
 function renderTutorial() {
   prepareMarket("practice");
-  const step = state.tutorialStep;
+  const step = tutorialSteps[state.tutorialStep];
+  const completedOrders = tutorialSteps.slice(0, state.tutorialStep).filter(s => s.target === "trade-controls").length;
   const stride = Math.round(3000 / CONFIG.TICK_MS);
-  tick = step * stride;
-  if (step === 1) { invested = false; cash = 10000; units = 0; }
-  if (step === 2) units = 10000 / activePrices[stride];
-  const guiding = step < 2;
+  tick = completedOrders * stride;
+  if (completedOrders === 1) { invested = false; cash = 10000; units = 0; }
+  if (completedOrders === 2) units = 10000 / activePrices[stride];
   const instructions = document.getElementById("scr-instructions");
   const startPractice = document.getElementById("start-practice-btn");
   practiceBanner.textContent = "Guided practice";
-  marketLayout.toggleAttribute("data-guiding", guiding);
-  instructions.inert = guiding;
-  document.getElementById("trade-tip").classList.toggle("hidden", !guiding);
-  startPractice.classList.toggle("hidden", guiding);
-  tradeBtn.disabled = !guiding;
+  marketLayout.toggleAttribute("data-guiding", !!step);
+  instructions.inert = !!step;
+  tutorialTip.parentElement.classList.remove("tutorial-target");
+  tutorialTip.classList.toggle("hidden", !step);
+  startPractice.classList.toggle("hidden", !!step);
+  const orderStep = step?.target === "trade-controls";
+  tradeBtn.disabled = !orderStep;
+  tutorialContinue.classList.toggle("hidden", !step || orderStep);
+  tradeBtn.removeAttribute("aria-describedby");
+  if (step) {
+    const target = document.getElementById(step.target);
+    target.classList.add("tutorial-target");
+    target.append(tutorialTip);
+    document.getElementById("tutorial-step-label").textContent = `Guided practice · ${state.tutorialStep + 1} of ${tutorialSteps.length}`;
+    document.getElementById("tutorial-prompt").textContent = step.prompt;
+    if (orderStep) tradeBtn.setAttribute("aria-describedby", "tutorial-step-label tutorial-prompt");
+  }
   hudInvested = null;
   resizeCanvas(); updateHud(); drawChart();
-  if (guiding) {
-    document.getElementById("tutorial-step-label").textContent = `Guided practice · ${step + 1} of 2`;
-    document.getElementById("tutorial-prompt").textContent = step === 0
-      ? "You start with $10,000 in virtual money, all invested. Click SELL to move it all into cash."
-      : "Your cash stayed at $10,000 while the price moved. Click BUY to invest it all again.";
-    tradeBtn.setAttribute("aria-describedby", "tutorial-prompt");
-    tradeBtn.focus({ preventScroll: true });
-    document.getElementById("trade-controls").scrollIntoView({ block: "nearest" });
+  if (step) {
+    (orderStep ? tradeBtn : tutorialContinue).focus({ preventScroll: true });
+    positionTutorialTip();
   } else {
-    tradeBtn.removeAttribute("aria-describedby");
     const heading = document.getElementById("tutorial-heading");
     heading.textContent = "Ready for free practice?";
     document.getElementById("practice-intro").textContent =
