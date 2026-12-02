@@ -6,42 +6,46 @@
 <title>Decision-Making Study, Ariel University</title>
 <style>
   :root{
-    --bg:#F6F7F9; --card:#FFFFFF; --ink:#1B2434; --muted:#5B6675;
-    --line:#E3E7ED; --accent:#2C5F8A; --accent-dark:#1F476A;
-    --buy:#1E7F4F; --sell:#B03A2E; --badge-in:#E4F3EB; --badge-out:#FBEAE7;
-    --radius:10px;
+    --bg:#f3f2ed; --card:#fffefa; --ink:#202d2c; --muted:#556560;
+    --line:#d4dbd4; --accent:#225951; --accent-dark:#153e39;
+    --buy:#30614d; --sell:#984934; --badge-in:#e6eee7; --badge-out:#f4e8e1;
+    --display:Baskervville, Georgia, "Times New Roman", serif;
+    --radius:4px;
   }
-  *{box-sizing:border-box; margin:0; padding:0;}
+  *{box-sizing:border-box;margin:0;padding:0;}
   body{
-    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background:var(--bg); color:var(--ink); line-height:1.55; font-size:16px;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55;font-size:16px;
+    accent-color:var(--accent);
   }
-  .wrap{max-width:1140px; margin:0 auto; padding:32px 20px 64px;}
-  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-        padding:32px; box-shadow:0 1px 3px rgba(20,30,50,.05);
-        max-width:760px; margin-left:auto; margin-right:auto;}
-  #market-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:16px;align-items:start;}
-  #market-layout .card{width:100%;margin:0;padding:22px;}
-  #scr-game.card{grid-column:1;grid-row:1;position:sticky;top:12px;}
-  .market-side{grid-column:2;grid-row:1;}
-  .step-prompt{font-weight:650;color:var(--accent-dark);}
-  #final-balance{font-size:1.6rem;font-variant-numeric:tabular-nums;}
-  @media(max-width:760px){
-    #market-layout{grid-template-columns:1fr;}
-    #scr-game.card{position:static;}
-    .market-side{grid-column:1;grid-row:2;}
+  .wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,4vw,48px) clamp(12px,3vw,40px) 64px;}
+  .card{
+    max-width:756px;margin:0 auto;padding:clamp(22px,4vw,48px);
+    background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent-dark);
+    border-radius:var(--radius);
   }
+  #market-layout{
+    display:grid;grid-template-columns:minmax(0,1.45fr) minmax(310px,1fr);align-items:start;
+    background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent-dark);
+    border-radius:var(--radius);scroll-margin-top:8px;
+  }
+  #market-layout .card{width:100%;min-width:0;max-width:none;margin:0;padding:clamp(18px,2.5vw,32px);border:0;background:transparent;}
+  #scr-game.card{grid-column:1;grid-row:1;position:sticky;top:8px;}
+  #market-layout .market-side{grid-column:2;grid-row:1;border-left:1px solid var(--line);align-self:stretch;}
+  .step-prompt{border-left:3px solid var(--accent);padding:6px 0 6px 14px;font-weight:600;color:var(--accent-dark);}
+  #final-balance{font:2.4rem var(--display);font-variant-numeric:tabular-nums;}
   #pause-overlay{position:absolute; inset:0; background:rgba(246,247,249,.97); border-radius:var(--radius);
                  display:flex; align-items:center; justify-content:center; z-index:5; padding:24px;}
   #pause-overlay .pause-box{max-width:460px; text-align:center;}
-  h1{font-size:1.45rem; font-weight:700; margin-bottom:6px;}
-  h2{font-size:1.15rem; font-weight:700; margin:22px 0 8px;}
+  h1,h2{font-family:var(--display);font-weight:400;line-height:1.2;}
+  h1{font-size:clamp(1.9rem,3vw,2.55rem);letter-spacing:-.025em;margin-bottom:14px;text-wrap:balance;}
+  h2{font-size:1.45rem;margin:24px 0 10px;}
   p{margin-bottom:12px;}
-  .eyebrow{font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:14px;}
+  .eyebrow{font-size:.82rem;font-weight:550;color:var(--accent);margin-bottom:12px;}
   .muted{color:var(--muted); font-size:.9rem;}
   button.primary{
     display:inline-block; background:var(--accent); color:#fff; border:none; cursor:pointer;
-    font-size:1rem; font-weight:600; padding:12px 26px; border-radius:8px; margin-top:18px;
+    font-size:1rem; font-weight:600; padding:11px 23px; border-radius:5px; margin-top:18px;
   }
   button.primary:hover{background:var(--accent-dark);}
   button.primary:disabled{background:#AEB8C4; cursor:not-allowed;}
@@ -88,32 +92,51 @@
   .vas-status{font-size:.8rem; color:var(--muted); margin-top:6px; min-height:1.1em;}
   .radio-list label{display:flex; gap:9px; align-items:center; padding:7px 0; cursor:pointer;}
   .warn{color:#B03A2E; font-size:.9rem; margin-top:10px;}
-  .recap{background:#F3F6FA; border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:14px 0 6px;}
-  .recap p:last-child{margin-bottom:0;}
+  .gate-field{border:0;border-top:1px solid var(--line);min-width:0;margin:16px 0 0;padding:0;}
+  .gate-field legend{float:left;width:100%;padding:12px 0 6px;font-weight:650;line-height:1.35;}
+  .gate-field .radio-list{clear:both;}
+  .gate-field label{padding:7px 8px;border-radius:4px;font-size:.94rem;line-height:1.4;}
+  .gate-field label:hover,.gate-field label:has(:checked){background:#eaf0e9;}
+  .gate-field input{width:18px;height:18px;flex:none;margin-top:2px;}
+  .gate-field label:focus-within{outline:2px solid var(--accent);outline-offset:-2px;}
+  .gate-rules{margin:16px 0 0;font-size:.92rem;}
+  .gate-rules summary{color:var(--accent-dark);cursor:pointer;font-weight:600;}
+  .gate-rules p{margin:8px 0;}
+  #gate-heading:focus,#ready-heading:focus{outline:none;}
+  #gate-ready{
+    position:fixed;inset:0;margin:auto;width:min(400px,calc(100% - 32px));max-height:calc(100dvh - 32px);
+    padding:clamp(22px,4vw,36px);border:1px solid var(--line);border-top:3px solid var(--accent);
+    border-radius:6px;background:var(--card);color:var(--ink);text-align:center;
+    box-shadow:0 18px 64px rgba(23,45,40,.18);
+  }
+  #gate-ready[open]{display:grid;align-content:center;min-height:min(288px,calc(100dvh - 32px));}
+  #gate-ready::backdrop{background:rgba(27,43,40,.42);backdrop-filter:blur(2px);}
+  #gate-ready h2{margin:0 0 14px;font-size:2.3rem;}
+  #gate-ready button{margin:6px 0 0;min-width:170px;}
+  #countdown-panel:focus{outline:none;}
+  #countdown-panel p{margin:0;color:var(--muted);}
+  #countdown{display:block;font-family:var(--display);font-weight:400;font-size:clamp(5rem,12vh,7.5rem);line-height:1.05;color:var(--accent-dark);font-variant-numeric:tabular-nums;}
+
   .codebox{background:#F3F6FA; border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:14px 0;}
   .codebox .code{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:1.35rem;
                  font-weight:700; letter-spacing:.08em; user-select:all;}
 
   #practice-banner{
-    background:#FFF4DB; color:#8A6100; border:1px solid #F0DCA8; border-radius:8px;
-    text-align:center; font-weight:700; font-size:.9rem; padding:9px; margin-bottom:14px;
-    letter-spacing:.02em;
+    color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:10px;
+    margin-bottom:16px;font-size:.85rem;font-weight:600;
   }
-  #test-banner{background:#FBEAE7; color:#8A2A20; border:1px solid #F1C6BF; border-radius:8px;
-    font-size:.85rem; padding:8px 12px; margin:0 auto 14px; max-width:760px;}
-  /* game */
-  #game-header{display:flex; justify-content:space-between; align-items:flex-end;
-               flex-wrap:wrap; gap:10px; margin-bottom:14px;}
-  .stat .lab{font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted);}
-  .stat .val{font-size:1.1rem; font-weight:700; font-variant-numeric:tabular-nums;}
-  .delta{font-size:.85rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--muted);}
+  #test-banner{color:var(--muted);font-size:.8rem;margin:0 auto 10px;max-width:756px;}
+  #game-header{display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:8px 12px;margin-bottom:18px;}
+  .stat .lab{font-size:.8rem;color:var(--muted);}
+  .stat .val{font-size:1.22rem;font-weight:620;font-variant-numeric:tabular-nums;}
+  .delta{font-size:.78rem;font-variant-numeric:tabular-nums;color:var(--muted);}
   .delta.up{color:var(--buy);}
   .delta.down{color:var(--sell);}
-  .badge{display:inline-block; padding:5px 14px; border-radius:999px; font-weight:700; font-size:.85rem;}
-  .badge.in{background:var(--badge-in); color:var(--buy);}
-  .badge.out{background:var(--badge-out); color:var(--sell);}
-  #chart{width:100%; height:clamp(185px, 34vh, 310px); border:1px solid var(--line); border-radius:8px;
-         background:#fff; display:block;}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:3px;font-size:.7rem;letter-spacing:.04em;font-weight:650;}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+  .badge.in{background:var(--badge-in);color:var(--buy);}
+  .badge.out{background:var(--badge-out);color:var(--sell);}
+  #chart{width:100%;height:clamp(185px,34vh,310px);background:#fff;display:block;border-bottom:1px solid var(--line);}
   #trade-btn{
     display:block; min-width:182px; min-height:52px; margin:10px auto 16px; padding:12px 22px; font-size:1.05rem; font-weight:750;
     border:none; border-radius:999px; cursor:pointer; color:#fff; letter-spacing:.02em;
@@ -139,9 +162,27 @@
               font-variant-numeric:tabular-nums;}
   .result-row .k{color:var(--muted);}
   .result-row .v{font-weight:700;}
+  @media(max-width:760px){
+    #market-layout{grid-template-columns:minmax(0,1fr);}
+    #scr-game.card{position:relative;grid-column:1;grid-row:1;}
+    #market-layout .market-side{grid-column:1;grid-row:2;border-left:0;border-top:1px solid var(--line);}
+    #market-layout[data-view="scr-gate"] #scr-game{padding:8px 18px;background:var(--card);}
+    #market-layout[data-view="scr-gate"] #practice-banner{margin:0;padding:0;border:0;}
+    #market-layout[data-view="scr-gate"] #game-header,
+    #market-layout[data-view="scr-gate"] #trade-btn{display:none;}
+    #market-layout[data-view="scr-gate"] #chart{
+      --thumbnail-height:clamp(56px,13vh,88px);
+      height:var(--thumbnail-height);width:min(100%,calc(var(--thumbnail-height) * var(--practice-aspect,2.4)));
+      margin-inline:auto;
+    }
+  }
+  @media(min-height:560px) and (max-width:760px){
+    #market-layout[data-view="scr-gate"] #scr-game{position:sticky;top:0;z-index:1;}
+    #scr-gate input,#scr-gate summary,#scr-gate button{scroll-margin-top:140px;}
+  }
   @media (max-width:520px){
     .card{padding:22px 16px;}
-    #chart{height:240px;}
+    #chart{height:clamp(150px,28vh,220px);}
     .likert-opts label{font-size:.72rem; padding:8px 2px;}
     .vas-anchor{width:52px; font-size:.72rem;}
   }
@@ -260,51 +301,40 @@
 <!-- ============ 3b. COMPREHENSION GATE (after practice) ============ -->
 <section id="scr-gate" class="card market-side hidden">
   <div id="gate-questions">
-  <div class="eyebrow">Practice complete</div>
-  <h1>Three quick questions</h1>
-  <p>The practice chart is paused. The game will use a different market.</p>
-  <div class="recap">
-    <p><strong>SELL</strong> moves all your money into cash. <strong>BUY</strong> puts it all back
-       into the market.</p>
-    <p><span class="bonus-text"></span></p>
-    <p>The money in the game is virtual. Your payment is the amount listed on Prolific, plus any
-       bonus.</p>
-  </div>
+    <h1 id="gate-heading" tabindex="-1">Practice complete</h1>
+    <p>Answer these three questions before starting the game.</p>
 
-  <div class="field">
-    <span>1. What happens when you press SELL?</span>
-    <div class="radio-list">
-      <label><input type="radio" name="gate1" value="a"> I lose all my money</label>
-      <label><input type="radio" name="gate1" value="b"> My money moves out of the market into cash</label>
-      <label><input type="radio" name="gate1" value="c"> I put more money into the market</label>
-    </div>
-  </div>
-  <div class="field">
-    <span>2. What decides whether you get a bonus?</span>
-    <div class="radio-list">
-      <label><input type="radio" name="gate2" value="a"> How quickly I finish the study</label>
-      <label><input type="radio" name="gate2" value="c"> Nothing, everyone gets one</label>
-      <label><input type="radio" name="gate2" value="b"> Whether I finish at least $1 in virtual money above what I would have had by staying invested throughout</label>
-    </div>
-  </div>
-  <div class="field">
-    <span>3. Is the money in the game real?</span>
-    <div class="radio-list">
-      <label><input type="radio" name="gate3" value="b"> No, it is virtual. I am paid the amount listed on Prolific, plus any bonus</label>
-      <label><input type="radio" name="gate3" value="a"> Yes, I will be paid the amount I finish the game with</label>
-      <label><input type="radio" name="gate3" value="c"> Yes, I will be paid the $10,000 I start with</label>
-    </div>
-  </div>
-  <p class="warn hidden" id="gate-warn">At least one answer is not correct. Please read the summary above and try again.</p>
-  <button class="primary" id="gate-btn">Check answers</button>
+    <fieldset class="gate-field">
+      <legend>1. What happens when you press SELL?</legend>
+      <div class="radio-list">
+        <label><input type="radio" name="gate1" value="b"> My whole investment moves into cash.</label>
+        <label><input type="radio" name="gate1" value="a"> Only my gains move into cash.</label>
+      </div>
+    </fieldset>
 
-  </div>
-  <div id="gate-ready" class="hidden">
-    <h2>Ready</h2>
-    <p>You start with <strong id="start-pos-text">$10,000 in the market</strong>. Try to finish with as much virtual money as you can. You can trade as often as you like or stay in the same position throughout.</p>
-    <p>The game lasts <span class="session-duration"></span>. It starts after a three-second countdown.</p>
-    <p id="countdown" role="status" class="step-prompt hidden"></p>
-    <button class="primary" id="real-game-btn">Start the real game</button>
+    <fieldset class="gate-field">
+      <legend>2. For the bonus, which balance must you beat by <span class="bonus-margin"></span> or more?</legend>
+      <div class="radio-list">
+        <label><input type="radio" name="gate2" value="a"> My starting balance of $10,000.</label>
+        <label><input type="radio" name="gate2" value="b"> The second account’s final balance.</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="gate-field">
+      <legend>3. What will Prolific pay you?</legend>
+      <div class="radio-list">
+        <label><input type="radio" name="gate3" value="b"> The listed payment plus any bonus I earn.</label>
+        <label><input type="radio" name="gate3" value="a"> The listed payment plus any virtual gains I make.</label>
+      </div>
+    </fieldset>
+
+    <details class="gate-rules" id="gate-rules">
+      <summary>Review the game rules</summary>
+      <p>SELL moves all your money into cash. BUY puts it back into the market.</p>
+      <p><span class="bonus-text"></span> The balance shown in the game is virtual.</p>
+    </details>
+    <p class="warn hidden" role="alert" id="gate-warn">Check your answers and try again. You can review the game rules here.</p>
+    <button class="primary" id="gate-btn">Check answers</button>
   </div>
 </section>
 
@@ -317,6 +347,19 @@
   <p><button type="button" class="primary" id="balance-next">Continue to questions</button></p>
 </section>
 </div>
+
+<dialog id="gate-ready" aria-label="Start the trading game">
+  <div id="ready-intro">
+    <h2 id="ready-heading" tabindex="-1">Ready to trade?</h2>
+    <p>You start with <strong id="start-pos-text">$10,000 in the market</strong>. Try to finish with as much money as you can. You can trade as often as you like or stay invested.</p>
+    <p class="muted">Game time: <span class="session-duration"></span></p>
+    <button class="primary" id="real-game-btn" type="button">Start the game</button>
+  </div>
+  <div id="countdown-panel" class="hidden" tabindex="-1">
+    <p>Trading starts in</p>
+    <strong id="countdown" role="status" aria-live="polite" aria-atomic="true"></strong>
+  </div>
+</dialog>
 
 <!-- ============ 4. POST-TASK STATE ============ -->
 <section id="scr-posttask" class="card hidden">
@@ -543,7 +586,7 @@
    4. Fill ETHICS_APPROVAL_NUMBER after approval and confirm the contact details.
    ================================================================ */
 const CONFIG = {
-  STUDY_VERSION: "study1-pilot-v2.0",
+  STUDY_VERSION: "study1-pilot-v2.1",
   PHASE: "pilot",                // pilot copy: data are marked as pilot data and the feedback question is shown
   // Google Apps Script Web App URL (see study1_datasheet.gs):
   DATA_URL: "https://script.google.com/macros/s/AKfycbxZTmVdA1Ju-YtHPJiy19_hgCn9gMQB7_dRDiIJSfKUcxEXhkAyPur1saIk0o9dgSQHsg/exec",
@@ -722,9 +765,10 @@ if (CONFIG.ETHICS_APPROVAL_NUMBER) {
   document.getElementById("ethics-approval").textContent = " Approval number: " + CONFIG.ETHICS_APPROVAL_NUMBER + ".";
 }
 function bonusText() {
-  return `You earn an extra ${money(CONFIG.BONUS_FLAT)} on Prolific if your final balance is at least $${CONFIG.GAIN_THRESHOLD} higher than it would have been if you had stayed invested throughout the game.`;
+  return `A second account keeps its $10,000 in the market for the whole game. Finish $${CONFIG.GAIN_THRESHOLD} or more ahead of it to earn a ${money(CONFIG.BONUS_FLAT)} bonus.`;
 }
 document.querySelectorAll(".bonus-text").forEach(el => el.textContent = bonusText());
+document.querySelectorAll(".bonus-margin").forEach(el => el.textContent = "$" + CONFIG.GAIN_THRESHOLD);
 document.querySelectorAll(".session-duration").forEach(el => el.textContent = TEST_MODE ? "30 seconds" : "3 minutes");
 
 /* ================================================================
@@ -796,12 +840,14 @@ window.addEventListener("unhandledrejection", e => logError(e.reason, "promise")
 /* ================================================================
    Screen navigation
    ================================================================ */
+const marketLayout = document.getElementById("market-layout");
 const screens = ["scr-device","scr-consent","scr-declined","scr-instructions","scr-game","scr-gate",
                  "scr-posttask","scr-manip","scr-asrs","scr-demo","scr-done","scr-balance"];
 function show(id) {
   screens.forEach(s => document.getElementById(s).classList.add("hidden"));
   const inMarket = ["scr-instructions", "scr-game", "scr-gate", "scr-balance"].includes(id);
-  document.getElementById("market-layout").classList.toggle("hidden", !inMarket);
+  marketLayout.classList.toggle("hidden", !inMarket);
+  marketLayout.dataset.view = id;
   document.getElementById("session-help").classList.toggle("hidden", id !== "scr-game");
   document.getElementById(id).classList.remove("hidden");
   if (inMarket) document.getElementById("scr-game").classList.remove("hidden");
@@ -821,7 +867,9 @@ if (PHASE === "pilot") document.getElementById("pilot-wrap").classList.remove("h
   if (!CONFIG.PROLIFIC_COMPLETION_CODE) notes.push("no Prolific completion code set");
   if (notes.length && (LOCAL_PREVIEW || TEST_MODE || !prolific.pid)) {
     const b = document.getElementById("test-banner");
-    b.textContent = "Testing copy: " + notes.join("; ") + ".";
+    b.textContent = LOCAL_PREVIEW && !TEST_MODE
+      ? "Local preview · Responses stay on this device"
+      : "Testing copy: " + notes.join("; ") + ".";
     b.classList.remove("hidden");
   }
 })();
@@ -854,8 +902,7 @@ document.getElementById("start-practice-btn").addEventListener("click", () => {
   show("scr-game");
   startSession("practice");
 });
-// The correct option has the value "b" in every question, but it is shown second, third and
-// first, so the questions cannot be passed by picking the same position each time.
+// Response codes stay constant while the correct option changes position.
 const GATE_KEY = { gate1: "b", gate2: "b", gate3: "b" };
 document.getElementById("gate-btn").addEventListener("click", () => {
   const ans = {};
@@ -867,6 +914,7 @@ document.getElementById("gate-btn").addEventListener("click", () => {
   state.gateAttempts.push(Object.assign({ t: new Date().toISOString(), correct: correct }, ans));
   if (!correct) {
     state.gateFails++;
+    document.getElementById("gate-rules").open = true;
     document.getElementById("gate-warn").classList.remove("hidden");
     saveProgress();
     return;
@@ -875,35 +923,54 @@ document.getElementById("gate-btn").addEventListener("click", () => {
   openGateReady();
   saveProgress();
 });
-function openGateReady() {
-  for (const q of Object.keys(GATE_KEY)) document.querySelector(`input[name="${q}"][value="${GATE_KEY[q]}"]`).checked = true;
-  document.getElementById("gate-warn").classList.add("hidden");
-  document.getElementById("gate-btn").classList.add("hidden");
-  document.querySelectorAll('#scr-gate input[type=radio]').forEach(r => r.disabled = true);
-  document.getElementById("gate-questions").classList.add("hidden");
-  document.getElementById("gate-ready").classList.remove("hidden");
-  window.scrollTo(0, 0);
+function focusGateHeading(id) {
+  document.getElementById(id).focus({ preventScroll: true });
+  marketLayout.scrollIntoView({ block: "start", behavior: "instant" });
 }
+function openGateReady() {
+  marketLayout.dataset.view = "ready";
+  document.getElementById("scr-gate").classList.add("hidden");
+  document.getElementById("session-help").classList.remove("hidden");
+  setSessionHelp("ready");
+  resizeCanvas(); drawChart();
+  // Bring the frozen chart back into view if the participant submitted from down the page.
+  marketLayout.scrollIntoView({ block: "start", behavior: "instant" });
+  if (!readyDialog.open) readyDialog.showModal();
+  document.getElementById("ready-heading").focus({ preventScroll: true });
+}
+const readyDialog = document.getElementById("gate-ready");
+const readyIntro = document.getElementById("ready-intro");
 const realStart = document.getElementById("real-game-btn");
+const countdownPanel = document.getElementById("countdown-panel");
 const countdown = document.getElementById("countdown");
 let countdownTimer = null;
 function resetCountdown() {
+  if (countdownTimer === null) return;
   clearInterval(countdownTimer);
   countdownTimer = null;
-  countdown.classList.add("hidden");
+  countdownPanel.classList.add("hidden");
+  readyIntro.classList.remove("hidden");
   realStart.disabled = false;
+  if (readyDialog.open) realStart.focus({ preventScroll: true });
 }
+readyDialog.addEventListener("cancel", e => {
+  e.preventDefault();
+  resetCountdown();
+});
 realStart.addEventListener("click", () => {
-  if (currentScreen !== "scr-gate" || !state.ts.gatePassed || countdownTimer !== null) return;
+  if (!readyDialog.open || currentScreen !== "scr-gate" || !state.ts.gatePassed || countdownTimer !== null) return;
   let seconds = 3;
   stamp("countdownStart");
   realStart.disabled = true;
-  countdown.classList.remove("hidden");
+  readyIntro.classList.add("hidden");
+  countdownPanel.classList.remove("hidden");
+  countdownPanel.focus({ preventScroll: true });
   countdown.textContent = String(seconds);
   countdownTimer = setInterval(() => {
     if (document.hidden) { resetCountdown(); return; }
     seconds--;
     if (seconds > 0) { countdown.textContent = String(seconds); return; }
+    readyDialog.close();
     resetCountdown();
     show("scr-game");
     startSession("real");
@@ -977,7 +1044,7 @@ function drawChart() {
   // not reveal the range the price will move in.
   ctx.save();
   ctx.beginPath(); ctx.rect(14, 0, w - 28, h); ctx.clip();
-  ctx.lineWidth = 1; ctx.strokeStyle = "#EEF1F5";
+  ctx.lineWidth = 1; ctx.strokeStyle = "#e8ece6";
   for (let v = Math.ceil(Y_LO / CONFIG.Y_GRID_STEP) * CONFIG.Y_GRID_STEP; v <= Y_HI; v += CONFIG.Y_GRID_STEP) {
     const gy = Y(v);
     if (gy < 10 || gy > h - 10) continue;
@@ -994,7 +1061,7 @@ function drawChart() {
   ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.lineCap = "round";   // no spikes at sharp peaks and troughs
   const histEnd = Math.min(HIST_TICKS, gTick);
   if (start < histEnd) {
-    ctx.strokeStyle = "#9DBBD3"; ctx.beginPath();
+    ctx.strokeStyle = "#97b3a8"; ctx.beginPath();
     for (let g = start; g <= histEnd; g++) {
       const x = X(g), y = Y(activeDisplay[g]);
       g === start ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
@@ -1003,7 +1070,7 @@ function drawChart() {
   }
   const liveStart = Math.max(start, HIST_TICKS);
   if (gTick >= liveStart) {
-    ctx.strokeStyle = "#2C5F8A"; ctx.beginPath();
+    ctx.strokeStyle = "#285e56"; ctx.beginPath();
     for (let g = liveStart; g <= gTick; g++) {
       const x = X(g), y = Y(activeDisplay[g]);
       g === liveStart ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
@@ -1017,7 +1084,7 @@ function drawChart() {
     ctx.beginPath(); ctx.arc(X(gc), Y(c.price), 4, 0, 2 * Math.PI); ctx.fill();
   }
   const x = X(gTick), y = Y(activeDisplay[gTick]);
-  ctx.fillStyle = "#fff"; ctx.strokeStyle = "#214D72"; ctx.lineWidth = 3;
+  ctx.fillStyle = "#fff"; ctx.strokeStyle = "#174b43"; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(x, y, 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
   ctx.font = "bold 13px sans-serif";
   const label = fmt$(portfolioValue());
@@ -1025,7 +1092,7 @@ function drawChart() {
   const labelX = Math.min(x + 10, w - labelWidth - 15);
   const labelY = Math.max(13, Math.min(y, h - 13));
   ctx.fillStyle = "#fff"; ctx.fillRect(labelX, labelY - 10, labelWidth, 20);
-  ctx.fillStyle = "#214D72"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#174b43"; ctx.textBaseline = "middle";
   ctx.fillText(label, labelX + 5, labelY);
   ctx.restore();
 }
@@ -1215,19 +1282,20 @@ function renderTutorial() {
   resizeCanvas(); updateHud(); drawChart();
 }
 
-function setSessionHelp(isPractice) {
+function setSessionHelp(stage) {
+  const isPractice = stage === "practice";
   document.getElementById("session-title").textContent = isPractice ? "Free practice" : "Market game";
   document.getElementById("session-prompt").textContent = isPractice
     ? `Try buying and selling for ${PRACTICE_SEC_EFF} seconds. Your practice balance is separate from the game.`
     : "Try to finish with as much virtual money as you can. You can trade as often as you like or hold your position. The game ends automatically.";
-  practiceBanner.textContent = "Practice round";
-  tradeBtn.disabled = false;
+  practiceBanner.textContent = stage === "ready" ? "Practice chart · Paused" : "Practice round";
+  tradeBtn.disabled = stage === "ready";
 }
 
 function startSession(which) {
   prepareMarket(which);
   const isPractice = which === "practice";
-  setSessionHelp(isPractice);
+  setSessionHelp(which);
   if (!isPractice) { stamp("gameStart"); sendData("game_start"); }
   window.addEventListener("beforeunload", unloadGuard);
   hudInvested = null;
@@ -1251,7 +1319,7 @@ function gameLoop() {
 function resumeAfterReload(snap) {
   const g = snap.game;
   show("scr-game");
-  setSessionHelp(false);
+  setSessionHelp("real");
   phase = "real"; practiceBanner.classList.add("hidden");
   activePrices = PRICES; activeDisplay = REAL_DISPLAY; activeTrades = state.trades;
   sessionTicks = SESSION_TICKS; sessionMs = SESSION_MS;
@@ -1280,10 +1348,14 @@ function endSession() {
   updateHud(); drawChart();
   tradeBtn.disabled = true;
   if (phase === "practice") {
-    state.practiceClose = { tick, invested, cash, units };
-    practiceBanner.textContent = "Practice complete";
+    const chartAspect = canvas.clientWidth / Math.max(canvas.clientHeight, 1);
+    state.practiceClose = { tick, invested, cash, units, chartAspect };
+    canvas.style.setProperty("--practice-aspect", chartAspect);
+    practiceBanner.textContent = "Practice chart · Paused";
     stamp("practiceEnd");
     show("scr-gate");
+    resizeCanvas(); drawChart();
+    focusGateHeading("gate-heading");
     return;
   }
   if (invested) state.timeInvestedMs += sessionMs - lastInvestChange;
@@ -1402,9 +1474,9 @@ function drawExtract(cv, cond, w, h) {
   const lo = mid - half, hi = mid + half;
   const X = i => 14 + (i / (seg.length - 1)) * (w - 28);
   const Y = p => h - 14 - ((p - lo) / (hi - lo)) * (h - 28);
-  c.strokeStyle = "#EEF1F5"; c.lineWidth = 1;
+  c.strokeStyle = "#e8ece6"; c.lineWidth = 1;
   for (let g = 1; g <= 3; g++) { const gy = 14 + (g / 4) * (h - 28); c.beginPath(); c.moveTo(14, gy); c.lineTo(w - 14, gy); c.stroke(); }
-  c.strokeStyle = "#2C5F8A"; c.lineWidth = 2; c.lineJoin = "round"; c.lineCap = "round"; c.beginPath();
+  c.strokeStyle = "#285e56"; c.lineWidth = 2; c.lineJoin = "round"; c.lineCap = "round"; c.beginPath();
   seg.forEach((p, i) => i ? c.lineTo(X(i), Y(p)) : c.moveTo(X(i), Y(p)));
   c.stroke();
 }
@@ -1794,11 +1866,15 @@ function restoreGate() {
   show("scr-gate");
   prepareMarket("practice");
   const saved = state.practiceClose;
-  if (saved) { tick = saved.tick; invested = saved.invested; cash = saved.cash; units = saved.units; }
-  practiceBanner.textContent = "Practice complete";
+  if (saved) {
+    tick = saved.tick; invested = saved.invested; cash = saved.cash; units = saved.units;
+    if (saved.chartAspect) canvas.style.setProperty("--practice-aspect", saved.chartAspect);
+  }
+  practiceBanner.textContent = "Practice chart · Paused";
   tradeBtn.disabled = true; hudInvested = null;
   resizeCanvas(); updateHud(); drawChart();
   if (state.ts.gatePassed) openGateReady();
+  else focusGateHeading("gate-heading");
 }
 function restoreProgress() {
   if (!PERSIST) return false;
