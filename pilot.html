@@ -20,7 +20,17 @@
   .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
         padding:32px; box-shadow:0 1px 3px rgba(20,30,50,.05);
         max-width:760px; margin-left:auto; margin-right:auto;}
-  #scr-game.card{max-width:1100px; position:relative;}
+  #market-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:16px;align-items:start;}
+  #market-layout .card{width:100%;margin:0;padding:22px;}
+  #scr-game.card{grid-column:1;grid-row:1;position:sticky;top:12px;}
+  .market-side{grid-column:2;grid-row:1;}
+  .step-prompt{font-weight:650;color:var(--accent-dark);}
+  #final-balance{font-size:1.6rem;font-variant-numeric:tabular-nums;}
+  @media(max-width:760px){
+    #market-layout{grid-template-columns:1fr;}
+    #scr-game.card{position:static;}
+    .market-side{grid-column:1;grid-row:2;}
+  }
   #pause-overlay{position:absolute; inset:0; background:rgba(246,247,249,.97); border-radius:var(--radius);
                  display:flex; align-items:center; justify-content:center; z-index:5; padding:24px;}
   #pause-overlay .pause-box{max-width:460px; text-align:center;}
@@ -95,24 +105,25 @@
   #game-header{display:flex; justify-content:space-between; align-items:flex-end;
                flex-wrap:wrap; gap:10px; margin-bottom:14px;}
   .stat .lab{font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted);}
-  .stat .val{font-size:1.5rem; font-weight:700; font-variant-numeric:tabular-nums;}
+  .stat .val{font-size:1.1rem; font-weight:700; font-variant-numeric:tabular-nums;}
   .delta{font-size:.85rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--muted);}
   .delta.up{color:var(--buy);}
   .delta.down{color:var(--sell);}
   .badge{display:inline-block; padding:5px 14px; border-radius:999px; font-weight:700; font-size:.85rem;}
   .badge.in{background:var(--badge-in); color:var(--buy);}
   .badge.out{background:var(--badge-out); color:var(--sell);}
-  #chart{width:100%; height:min(56vh, 460px); border:1px solid var(--line); border-radius:8px;
+  #chart{width:100%; height:clamp(185px, 34vh, 310px); border:1px solid var(--line); border-radius:8px;
          background:#fff; display:block;}
   #trade-btn{
-    display:block; width:100%; margin-top:16px; padding:18px; font-size:1.25rem; font-weight:800;
-    border:none; border-radius:10px; cursor:pointer; color:#fff; letter-spacing:.02em;
+    display:block; min-width:182px; min-height:52px; margin:10px auto 16px; padding:12px 22px; font-size:1.05rem; font-weight:750;
+    border:none; border-radius:999px; cursor:pointer; color:#fff; letter-spacing:.02em;
     user-select:none;
   }
   #trade-btn.sell{background:var(--sell);}
   #trade-btn.buy{background:var(--buy);}
   #trade-btn:active{transform:scale(.99);}
-  .game-note{margin-top:12px;}
+  #trade-btn:disabled{opacity:.65;cursor:default;}
+  #trade-btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
 
   /* manipulation check */
   .mc-item{border-top:1px solid var(--line); padding:18px 0 14px;}
@@ -154,27 +165,21 @@
 <!-- ============ 1. CONSENT ============ -->
 <section id="scr-consent" class="card hidden">
   <div class="eyebrow">Ariel University · Department of Psychology</div>
-  <h1>Decision-Making in a Market Simulation</h1>
+  <h1>Decision-Making Study</h1>
   <p class="muted">Information for participants and informed consent</p>
 
   <h2>What is this study about?</h2>
-  <p>You are invited to take part in a research study conducted as part of a graduate thesis at
-     Ariel University, Israel. The study examines how people make decisions in a simulated
-     financial market. You will play a short market game, answer a few questions about the
-     game, and then complete a questionnaire about everyday attention and activity, and some
-     background questions.</p>
+  <p>You are invited to take part in a study at Ariel University, Israel. You will play a short game and then complete a few questionnaires about everyday experiences and your background.</p>
 
   <h2>What will I be asked to do?</h2>
   <p>The study takes about <strong>10 minutes</strong> and must be completed on a desktop or
-     laptop computer. The market game itself lasts about three minutes.</p>
+     laptop computer.</p>
 
   <h2>Payment</h2>
-  <p><span class="virtual-text"></span> <span class="bonus-text" data-style="long"></span></p>
+  <p>You will receive the payment listed on Prolific. You may also earn a bonus based on your performance in the game.</p>
 
   <h2>Risks</h2>
-  <p>Taking part involves no risks beyond those of everyday computer use. Some questions ask about
-     attention, gambling, your financial situation and whether you have been diagnosed with ADHD.
-     Several of these questions include a "Prefer not to say" option. If you do not want to answer a question, you may stop taking part at any time.</p>
+  <p>Taking part involves answering questions about decision-making, including financial decisions. Several personal questions offer a “Prefer not to say” option. You may stop taking part at any time.</p>
 
   <h2>Confidentiality and your rights</h2>
   <p>Taking part is entirely voluntary. You may stop at any time by closing this window, without
@@ -186,9 +191,7 @@
      only. The results may be published in scientific journals or presented at conferences, always for the group as a whole, so that no individual participant can be identified. After payments are made, Prolific
      IDs are removed, and the anonymous data may be shared with other researchers in an open
      research repository.</p>
-  <p>Under section 368D of the Israeli Penal Law, researchers must report any suspicion that a minor or a helpless person has been harmed. This study does not ask about such matters.</p>
-  <p>This study has been approved by the Ariel University Ethics Committee for non-clinical
-     research with human participants (approval no. <em>[APPROVAL NUMBER]</em>). Questions about
+  <p>The responsible committee is the Ariel University Ethics Committee for non-clinical research with human participants.<span id="ethics-approval"></span> Questions about
      the study may be sent to the principal investigator, Dr. Maor Shani
      (<em>maorsha@ariel.ac.il</em>), or to the student researcher, Roy Russo
      (<em>royroy17087@gmail.com</em>). You can also message us through Prolific.</p>
@@ -212,29 +215,18 @@
 </section>
 
 <!-- ============ 2. INSTRUCTIONS ============ -->
-<section id="scr-instructions" class="card hidden">
-  <div class="eyebrow">Part 1 of 3 · The market game</div>
-  <h1>How the game works</h1>
-  <p>You get <strong>$10,000</strong> of virtual money, already invested in the stock market. The
-     chart shows the market price as it moves. When the price goes up, your money goes up with it.
-     When it goes down, so does your money.</p>
-  <p>There is <strong>one button</strong>:</p>
-  <p>&bull;&nbsp; <strong style="color:var(--sell)">SELL</strong> moves all your money into cash,
-     where it stays the same.<br>
-     &bull;&nbsp; <strong style="color:var(--buy)">BUY</strong> puts all of it back into the market.</p>
-  <p><strong>Your goal:</strong> end with as much money as you can. Trade as often as you like, or
-     not at all. The game lasts 3 minutes. Keep this tab open until it ends.</p>
-  <p><strong>Bonus:</strong> <span class="bonus-text"></span></p>
-  <p><strong>The money in the game is not real.</strong> Your payment is the amount listed on
-     Prolific, plus any bonus.</p>
-  <p>First you play a <strong>20-second practice round</strong>. Then you answer three quick
-     questions, and the real game starts.</p>
-  <button class="primary" id="start-practice-btn">Start the practice round</button>
+<div id="market-layout" class="hidden">
+<section id="scr-instructions" class="card market-side hidden">
+  <h1>Try the market game</h1>
+  <p>You will now play a simulated market game. You start with <strong>$10,000 in virtual money</strong>, invested in the market. When the price changes, the value of your investment changes with it.</p>
+  <p><span class="bonus-text"></span></p>
+  <p id="tutorial-prompt" class="step-prompt" aria-live="polite"></p>
+  <button class="primary hidden" id="start-practice-btn">Start free practice</button>
 </section>
 
 <!-- ============ 3. GAME (practice and real) ============ -->
 <section id="scr-game" class="card hidden">
-  <div id="practice-banner" class="hidden">PRACTICE ROUND: 20 seconds, does not count</div>
+  <div id="practice-banner" class="hidden">Practice round</div>
   <div id="game-header">
     <div class="stat">
       <div class="lab">Your money (virtual)</div>
@@ -254,9 +246,8 @@
       <div><span class="badge in" id="status-badge">INVESTED</span></div>
     </div>
   </div>
-  <canvas id="chart"></canvas>
-  <button id="trade-btn" class="sell" type="button">SELL: move to cash</button>
-  <p class="muted game-note">The game ends by itself. Keep this tab open.</p>
+  <button id="trade-btn" class="sell" type="button">SELL · Move to cash</button>
+  <canvas id="chart" aria-label="Market price over time. The ring marks the current price."></canvas>
   <div id="pause-overlay" class="hidden">
     <div class="pause-box">
       <h1>Game paused</h1>
@@ -267,10 +258,11 @@
 </section>
 
 <!-- ============ 3b. COMPREHENSION GATE (after practice) ============ -->
-<section id="scr-gate" class="card hidden">
+<section id="scr-gate" class="card market-side hidden">
+  <div id="gate-questions">
   <div class="eyebrow">Practice complete</div>
   <h1>Three quick questions</h1>
-  <p>That was practice. Nothing was recorded, and the real game uses a different market.</p>
+  <p>The practice chart is paused. The game will use a different market.</p>
   <div class="recap">
     <p><strong>SELL</strong> moves all your money into cash. <strong>BUY</strong> puts it all back
        into the market.</p>
@@ -292,7 +284,7 @@
     <div class="radio-list">
       <label><input type="radio" name="gate2" value="a"> How quickly I finish the study</label>
       <label><input type="radio" name="gate2" value="c"> Nothing, everyone gets one</label>
-      <label><input type="radio" name="gate2" value="b"> Whether my money grows more than the market</label>
+      <label><input type="radio" name="gate2" value="b"> Whether I finish at least $1 in virtual money above what I would have had by staying invested throughout</label>
     </div>
   </div>
   <div class="field">
@@ -306,21 +298,31 @@
   <p class="warn hidden" id="gate-warn">At least one answer is not correct. Please read the summary above and try again.</p>
   <button class="primary" id="gate-btn">Check answers</button>
 
+  </div>
   <div id="gate-ready" class="hidden">
     <h2>Ready</h2>
-    <p>The real game starts when you press the button. You start with
-       <strong id="start-pos-text">$10,000 in the market</strong>. It lasts 3 minutes and ends
-       by itself.</p>
+    <p>You start with <strong id="start-pos-text">$10,000 in the market</strong>. Try to finish with as much virtual money as you can. You can trade as often as you like or stay in the same position throughout.</p>
+    <p>The game lasts <span class="session-duration"></span>. It starts after a three-second countdown.</p>
+    <p id="countdown" role="status" class="step-prompt hidden"></p>
     <button class="primary" id="real-game-btn">Start the real game</button>
   </div>
 </section>
+
+<aside id="session-help" class="card market-side hidden">
+  <h1 id="session-title"></h1><p id="session-prompt"></p>
+</aside>
+<section id="scr-balance" class="card market-side hidden">
+  <h1>Game complete</h1>
+  <p>Your final virtual balance</p><strong id="final-balance"></strong>
+  <p><button type="button" class="primary" id="balance-next">Continue to questions</button></p>
+</section>
+</div>
 
 <!-- ============ 4. POST-TASK STATE ============ -->
 <section id="scr-posttask" class="card hidden">
   <div class="eyebrow">Part 2 of 3 · About the game you just played</div>
   <h1>A few quick questions</h1>
-  <p class="muted">Please answer about how you felt <strong>during the game</strong>.
-     Drag each slider to the position that fits best.</p>
+  <p class="muted">Move each slider to show how you felt during the game.</p>
   <div id="posttask-items"></div>
   <p class="warn hidden" id="posttask-warn">Please answer all questions before continuing.</p>
   <button class="primary" id="posttask-btn">Continue</button>
@@ -340,8 +342,8 @@
 
 <!-- ============ 6. ASRS ============ -->
 <section id="scr-asrs" class="card hidden">
-  <div class="eyebrow">Part 2 of 3 · Attention and behavior questionnaire</div>
-  <h1>Everyday attention and behavior</h1>
+  <div class="eyebrow">Part 2 of 3 · Questionnaire</div>
+  <h1>Everyday experiences</h1>
   <p class="muted">Please answer each question below, rating yourself on each of the criteria
      using the scale shown. As you answer each question, select the option that best describes
      how you have felt and conducted yourself <strong>over the past 6 months</strong>.
@@ -537,19 +539,17 @@
    2. PROLIFIC_COMPLETION_CODE: the code from the Prolific study page
       ("I'll redirect them using a URL"). Use a separate Prolific study
       for the pilot, with its own code.
-   3. Bonus: participants are told only that they are eligible for a bonus if
-      their money grows more than the market. BONUS_PER_100_GAIN and BONUS_MAX only set the suggested amount
-      recorded in the data (bonusAmount), which the bonus export in the Sheet
-      uses. Participants never see it. Change it to whatever you decide to pay.
-   4. In the consent text: approval number and student email.
+   3. The pilot pays a fixed bonus for beating buy-and-hold by the configured threshold.
+   4. Fill ETHICS_APPROVAL_NUMBER after approval and confirm the contact details.
    ================================================================ */
 const CONFIG = {
-  STUDY_VERSION: "study1-v1.9",
+  STUDY_VERSION: "study1-pilot-v2.0",
   PHASE: "pilot",                // pilot copy: data are marked as pilot data and the feedback question is shown
   // Google Apps Script Web App URL (see study1_datasheet.gs):
   DATA_URL: "https://script.google.com/macros/s/AKfycbxZTmVdA1Ju-YtHPJiy19_hgCn9gMQB7_dRDiIJSfKUcxEXhkAyPur1saIk0o9dgSQHsg/exec",
   // Prolific completion code. The redirect is https://app.prolific.com/submissions/complete?cc=CODE
   PROLIFIC_COMPLETION_CODE: "",
+  ETHICS_APPROVAL_NUMBER: "",
 
   // ---- Price path (identical for every participant) ----
   PRICE_SEED: 20261182,          // fixed seed for the recorded session
@@ -585,25 +585,10 @@ const CONFIG = {
   // "random"   = 50/50 invested or cash (counterbalancing option, see notes).
   START_POSITION: "invested",
 
-  // ---- Incentive ----
-  // Pay = the fixed Prolific reward (set on Prolific) + a bonus paid through Prolific.
-  // "beat_index": no bonus at or below the value of never trading (the benchmark: $10,000
-  //              times the market's rise, $10,618.37 on this path). Above it, BONUS_PER_100_GAIN
-  //              for every $100 above the benchmark, up to BONUS_MAX.
-  // "gain":      no bonus at or below $10,000; above it, BONUS_PER_100_GAIN for every
-  //              $100 gained, up to BONUS_MAX.
-  // "gain_flat": BONUS_FLAT for any final portfolio above $10,000.
-  // "linear":    BONUS_BASE at $10,000, plus or minus BONUS_PER_1000 for every $1,000
-  //              above or below it, kept between BONUS_MIN and BONUS_MAX.
-  // The participant-facing text is written from these settings.
-  BONUS_RULE: "beat_index",
-  BONUS_PER_100_GAIN: 0.10,      // placeholder until agreed
-  BONUS_FLAT: 0.50,              // placeholder, used only by "gain_flat"
-  BONUS_BASE: 0.50,              // used only by "linear"
-  BONUS_PER_1000: 0.50,          // used only by "linear"
-  BONUS_MIN: 0,
-  BONUS_MAX: 1.00,               // placeholder until agreed
-  GAIN_THRESHOLD: 1,             // a "gain" means finishing at least $1 above the threshold ($10,000, or the benchmark for "beat_index")
+  // The fixed Prolific reward is set on Prolific. The qualifying margin is in virtual dollars.
+  BONUS_RULE: "beat_index_flat",
+  BONUS_FLAT: 0.50,
+  GAIN_THRESHOLD: 1,
   BONUS_CURRENCY: "£",
 
   // ---- Manipulation check: which block supplies each extract (0-based index) ----
@@ -631,6 +616,7 @@ const CONFIG = {
    ================================================================ */
 const params = new URLSearchParams(window.location.search);
 const TEST_MODE = params.get("test") === "1";
+const LOCAL_PREVIEW = window.location.protocol === "file:";
 const PHASE = params.get("phase") === "pilot" ? "pilot" : CONFIG.PHASE;
 const prolific = {
   pid: params.get("PROLIFIC_PID") || "",
@@ -732,35 +718,14 @@ const Y_HI = CONFIG.Y_MAX;
    Participant-facing text about money, written from CONFIG
    ================================================================ */
 function money(x) { return CONFIG.BONUS_CURRENCY + x.toFixed(2); }
-// style "long": consent page (same words as Form 2). style "short": instructions and recap.
-function bonusText(style) {
-  if (CONFIG.BONUS_RULE === "beat_index") {
-    // No amount, ceiling or rate is given to participants.
-    return style === "long"
-      ? `If your money grows more than the market during the game, you will also be eligible for a
-        bonus, paid through Prolific.`
-      : `If your money grows more than the market during the game, you will be eligible for a bonus
-        through Prolific.`;
-  }
-  if (CONFIG.BONUS_RULE === "gain") {
-    return `If you finish the game with more than the $10,000 you start with, you will receive a small
-      bonus through Prolific on top of your payment. The further your final portfolio is above $10,000,
-      the larger the bonus, up to ${money(CONFIG.BONUS_MAX)}. If you finish at or below $10,000, there is no bonus.`;
-  }
-  if (CONFIG.BONUS_RULE === "gain_flat") {
-    return `If you finish the game with more than the $10,000 you start with, you will receive a bonus
-      of ${money(CONFIG.BONUS_FLAT)} through Prolific on top of your payment. If you finish at or below
-      $10,000, there is no bonus.`;
-  }
-  return `You will also receive a small bonus through Prolific on top of your payment. The more money
-    you have at the end of the game, the larger the bonus (between ${money(CONFIG.BONUS_MIN)} and
-    ${money(CONFIG.BONUS_MAX)}).`;
+if (CONFIG.ETHICS_APPROVAL_NUMBER) {
+  document.getElementById("ethics-approval").textContent = " Approval number: " + CONFIG.ETHICS_APPROVAL_NUMBER + ".";
 }
-const VIRTUAL_TEXT = `The game uses virtual money. The $10,000 and all other dollar amounts in the
-  game are not real and will not be paid to you. Your payment for taking part is the amount listed
-  for this study on Prolific.`;
-document.querySelectorAll(".bonus-text").forEach(el => el.textContent = bonusText(el.dataset.style).replace(/\s+/g, " "));
-document.querySelectorAll(".virtual-text").forEach(el => el.textContent = VIRTUAL_TEXT.replace(/\s+/g, " "));
+function bonusText() {
+  return `You earn an extra ${money(CONFIG.BONUS_FLAT)} on Prolific if your final balance is at least $${CONFIG.GAIN_THRESHOLD} higher than it would have been if you had stayed invested throughout the game.`;
+}
+document.querySelectorAll(".bonus-text").forEach(el => el.textContent = bonusText());
+document.querySelectorAll(".session-duration").forEach(el => el.textContent = TEST_MODE ? "30 seconds" : "3 minutes");
 
 /* ================================================================
    Device check
@@ -784,6 +749,8 @@ const state = {
   ts: {},                       // screen timestamps (ISO)
   trades: [],                   // recorded session
   practiceTrades: [],
+  tutorialStep: 0,
+  practiceClose: null,
   visibilityEvents: [],
   pauses: [],                   // recorded session: {start_ms, tick, block, reason, dur_ms, reload}
   pausedMs: 0,
@@ -830,10 +797,14 @@ window.addEventListener("unhandledrejection", e => logError(e.reason, "promise")
    Screen navigation
    ================================================================ */
 const screens = ["scr-device","scr-consent","scr-declined","scr-instructions","scr-game","scr-gate",
-                 "scr-posttask","scr-manip","scr-asrs","scr-demo","scr-done"];
+                 "scr-posttask","scr-manip","scr-asrs","scr-demo","scr-done","scr-balance"];
 function show(id) {
   screens.forEach(s => document.getElementById(s).classList.add("hidden"));
+  const inMarket = ["scr-instructions", "scr-game", "scr-gate", "scr-balance"].includes(id);
+  document.getElementById("market-layout").classList.toggle("hidden", !inMarket);
+  document.getElementById("session-help").classList.toggle("hidden", id !== "scr-game");
   document.getElementById(id).classList.remove("hidden");
+  if (inMarket) document.getElementById("scr-game").classList.remove("hidden");
   window.scrollTo(0, 0);
   currentScreen = id;
   saveProgress();
@@ -844,10 +815,11 @@ if (state.startPosition === "cash") {
 if (PHASE === "pilot") document.getElementById("pilot-wrap").classList.remove("hidden");
 (function testBanner() {
   const notes = [];
+  if (LOCAL_PREVIEW) notes.push("local preview, responses stay on this device");
   if (TEST_MODE) notes.push("test mode (5-second blocks)");
   if (!CONFIG.DATA_URL) notes.push("no DATA_URL set, nothing is saved");
   if (!CONFIG.PROLIFIC_COMPLETION_CODE) notes.push("no Prolific completion code set");
-  if (notes.length && (TEST_MODE || !prolific.pid)) {
+  if (notes.length && (LOCAL_PREVIEW || TEST_MODE || !prolific.pid)) {
     const b = document.getElementById("test-banner");
     b.textContent = "Testing copy: " + notes.join("; ") + ".";
     b.classList.remove("hidden");
@@ -863,6 +835,7 @@ consentCheck.addEventListener("change", () => consentBtn.disabled = !consentChec
 consentBtn.addEventListener("click", () => {
   stamp("consent");
   show("scr-instructions");
+  renderTutorial();
 });
 document.getElementById("decline-btn").addEventListener("click", () => {
   try { localStorage.removeItem(STORE_KEY); } catch (e) {}
@@ -876,6 +849,7 @@ document.getElementById("decline-btn").addEventListener("click", () => {
    2. Instructions, practice, comprehension gate
    ================================================================ */
 document.getElementById("start-practice-btn").addEventListener("click", () => {
+  if (currentScreen !== "scr-instructions" || state.tutorialStep !== 2) return;
   stamp("practiceStart");
   show("scr-game");
   startSession("practice");
@@ -906,11 +880,38 @@ function openGateReady() {
   document.getElementById("gate-warn").classList.add("hidden");
   document.getElementById("gate-btn").classList.add("hidden");
   document.querySelectorAll('#scr-gate input[type=radio]').forEach(r => r.disabled = true);
+  document.getElementById("gate-questions").classList.add("hidden");
   document.getElementById("gate-ready").classList.remove("hidden");
+  window.scrollTo(0, 0);
 }
-document.getElementById("real-game-btn").addEventListener("click", () => {
-  show("scr-game");
-  startSession("real");
+const realStart = document.getElementById("real-game-btn");
+const countdown = document.getElementById("countdown");
+let countdownTimer = null;
+function resetCountdown() {
+  clearInterval(countdownTimer);
+  countdownTimer = null;
+  countdown.classList.add("hidden");
+  realStart.disabled = false;
+}
+realStart.addEventListener("click", () => {
+  if (currentScreen !== "scr-gate" || !state.ts.gatePassed || countdownTimer !== null) return;
+  let seconds = 3;
+  stamp("countdownStart");
+  realStart.disabled = true;
+  countdown.classList.remove("hidden");
+  countdown.textContent = String(seconds);
+  countdownTimer = setInterval(() => {
+    if (document.hidden) { resetCountdown(); return; }
+    seconds--;
+    if (seconds > 0) { countdown.textContent = String(seconds); return; }
+    resetCountdown();
+    show("scr-game");
+    startSession("real");
+  }, 1000);
+});
+document.getElementById("balance-next").addEventListener("click", () => {
+  stamp("postTaskStart");
+  show("scr-posttask");
 });
 
 /* ================================================================
@@ -947,9 +948,11 @@ function resizeCanvas() {
   canvas.height = rect.height * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-window.addEventListener("resize", () => { if (gameTimer) { resizeCanvas(); drawChart(); } });
+window.addEventListener("resize", () => {
+  if (activeDisplay.length && canvas.offsetWidth) { resizeCanvas(); drawChart(); }
+});
 
-const LEAD = 0.88;  // newest point sits at about 88% of the width, like a live ticker
+const LEAD = 0.67;  // Leave room beside the live price for the portfolio label.
 // The chart is redrawn on every screen frame and scrolls with the game clock, so it moves
 // smoothly between price updates instead of jumping once per update.
 function drawChart() {
@@ -1013,8 +1016,17 @@ function drawChart() {
     ctx.fillStyle = c.action === "buy" ? "#1E7F4F" : "#B03A2E";
     ctx.beginPath(); ctx.arc(X(gc), Y(c.price), 4, 0, 2 * Math.PI); ctx.fill();
   }
-  ctx.fillStyle = invested ? "#1E7F4F" : "#B03A2E";
-  ctx.beginPath(); ctx.arc(X(gTick), Y(activeDisplay[gTick]), 5, 0, 2 * Math.PI); ctx.fill();
+  const x = X(gTick), y = Y(activeDisplay[gTick]);
+  ctx.fillStyle = "#fff"; ctx.strokeStyle = "#214D72"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, y, 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.font = "bold 13px sans-serif";
+  const label = fmt$(portfolioValue());
+  const labelWidth = ctx.measureText(label).width + 10;
+  const labelX = Math.min(x + 10, w - labelWidth - 15);
+  const labelY = Math.max(13, Math.min(y, h - 13));
+  ctx.fillStyle = "#fff"; ctx.fillRect(labelX, labelY - 10, labelWidth, 20);
+  ctx.fillStyle = "#214D72"; ctx.textBaseline = "middle";
+  ctx.fillText(label, labelX + 5, labelY);
   ctx.restore();
 }
 let rafId = null;
@@ -1058,10 +1070,10 @@ function updateHud() {
   hudInvested = invested;
   if (invested) {
     badgeEl.textContent = "INVESTED"; badgeEl.className = "badge in";
-    tradeBtn.textContent = "SELL: move to cash"; tradeBtn.className = "sell";
+    tradeBtn.textContent = "SELL · Move to cash"; tradeBtn.className = "sell";
   } else {
     badgeEl.textContent = "IN CASH"; badgeEl.className = "badge out";
-    tradeBtn.textContent = "BUY: back into the market"; tradeBtn.className = "buy";
+    tradeBtn.textContent = "BUY · Invest in the market"; tradeBtn.className = "buy";
   }
 }
 
@@ -1080,6 +1092,13 @@ tradeBtn.addEventListener("keyup", e => {
   if (e.key === " " || e.key === "Enter") { e.preventDefault(); lastKeyPress = performance.now(); }
 });
 tradeBtn.addEventListener("click", e => {
+  if (currentScreen === "scr-instructions" && e.detail > 0 && state.tutorialStep < 2) {
+    state.tutorialStep++;
+    stamp(state.tutorialStep === 1 ? "tutorialSell" : "tutorialBuy");
+    renderTutorial();
+    saveProgress();
+    return;
+  }
   if (!gameTimer) return;
   if (e.detail === 0) {                       // not a mouse press: never a trade. Counted here only if no key press was just counted.
     if (phase === "real" && performance.now() - lastKeyPress > 1000) state.ignored.keyboard++;
@@ -1088,6 +1107,7 @@ tradeBtn.addEventListener("click", e => {
   if (paused) { if (phase === "real") state.ignored.whilePaused++; return; }
   tradeBtn.blur();
   const now = clockNow();
+  if (now >= sessionMs) { gameLoop(); return; }
   const price = activePrices[tick];
   const prev = activeTrades.length ? activeTrades[activeTrades.length - 1].t_ms : 0;
   const rec = { n: activeTrades.length + 1, t_ms: Math.round(now), tick: tick, price: +price.toFixed(4),
@@ -1141,9 +1161,9 @@ document.addEventListener("visibilitychange", () => {
   if (phase === "real" && gameTimer) {
     state.visibilityEvents.push({ t_ms: Math.round(clockNow()), state: document.visibilityState });
   }
-  if (document.visibilityState === "hidden") pauseGame("hidden");
+  if (document.hidden) { resetCountdown(); pauseGame("hidden"); }
 });
-window.addEventListener("blur", () => { if (CONFIG.PAUSE_ON_BLUR) pauseGame("lost focus"); });
+window.addEventListener("blur", () => { resetCountdown(); if (CONFIG.PAUSE_ON_BLUR) pauseGame("lost focus"); });
 window.addEventListener("pagehide", () => {
   pauseGame("closed"); saveProgress();
   // Partial save for participants who leave before the end. Not sent after the
@@ -1156,7 +1176,7 @@ window.addEventListener("pagehide", () => {
 
 const unloadGuard = e => { e.preventDefault(); e.returnValue = ""; };
 
-function startSession(which) {
+function prepareMarket(which) {
   phase = which;
   const isPractice = which === "practice";
   practiceBanner.classList.toggle("hidden", !isPractice);
@@ -1172,6 +1192,42 @@ function startSession(which) {
   lastInvestChange = 0;
   paused = false; pauseRec = null; pauseOverlay.classList.add("hidden");
   clock.acc = 0; clock.running = false;
+}
+
+// The guided steps use only the practice path. Each click advances the example
+// by three seconds, so the effect on cash or invested money is visible.
+function renderTutorial() {
+  prepareMarket("practice");
+  const step = state.tutorialStep;
+  const stride = Math.round(3000 / CONFIG.TICK_MS);
+  tick = step * stride;
+  if (step === 1) { invested = false; cash = 10000; units = 0; }
+  if (step === 2) units = 10000 / activePrices[stride];
+  practiceBanner.textContent = "Guided practice";
+  document.getElementById("tutorial-prompt").textContent = [
+    "Press SELL above the chart to move your money into cash.",
+    "The market price moved. Your cash stayed at $10,000. Now press BUY to invest again.",
+    "Your balance now moves with the market. Try the button on your own in free practice."
+  ][step];
+  document.getElementById("start-practice-btn").classList.toggle("hidden", step !== 2);
+  tradeBtn.disabled = step === 2;
+  hudInvested = null;
+  resizeCanvas(); updateHud(); drawChart();
+}
+
+function setSessionHelp(isPractice) {
+  document.getElementById("session-title").textContent = isPractice ? "Free practice" : "Market game";
+  document.getElementById("session-prompt").textContent = isPractice
+    ? `Try buying and selling for ${PRACTICE_SEC_EFF} seconds. Your practice balance is separate from the game.`
+    : "Try to finish with as much virtual money as you can. You can trade as often as you like or hold your position. The game ends automatically.";
+  practiceBanner.textContent = "Practice round";
+  tradeBtn.disabled = false;
+}
+
+function startSession(which) {
+  prepareMarket(which);
+  const isPractice = which === "practice";
+  setSessionHelp(isPractice);
   if (!isPractice) { stamp("gameStart"); sendData("game_start"); }
   window.addEventListener("beforeunload", unloadGuard);
   hudInvested = null;
@@ -1195,6 +1251,7 @@ function gameLoop() {
 function resumeAfterReload(snap) {
   const g = snap.game;
   show("scr-game");
+  setSessionHelp(false);
   phase = "real"; practiceBanner.classList.add("hidden");
   activePrices = PRICES; activeDisplay = REAL_DISPLAY; activeTrades = state.trades;
   sessionTicks = SESSION_TICKS; sessionMs = SESSION_MS;
@@ -1221,19 +1278,29 @@ function endSession() {
   clockStop(); paused = false; pauseRec = null; pauseOverlay.classList.add("hidden");
   window.removeEventListener("beforeunload", unloadGuard);
   updateHud(); drawChart();
+  tradeBtn.disabled = true;
   if (phase === "practice") {
+    state.practiceClose = { tick, invested, cash, units };
+    practiceBanner.textContent = "Practice complete";
     stamp("practiceEnd");
     show("scr-gate");
     return;
   }
-  const now = clockNow();
-  if (invested) state.timeInvestedMs += now - lastInvestChange;
+  if (invested) state.timeInvestedMs += sessionMs - lastInvestChange;
   stamp("gameEnd");
   state.finalPortfolio = portfolioValue();                       // valued at the final price
   state.benchmarkValue = 10000 * PRICES[SESSION_TICKS] / PRICES[0];  // unchanged fully invested position
   state.endedInvested = invested;
   sendData("game_complete");  // partial save in case of later dropout
-  show("scr-posttask");
+  showBalance();
+}
+
+function showBalance() {
+  show("scr-balance");
+  document.getElementById("final-balance").textContent = fmtBalance(state.finalPortfolio);
+}
+function fmtBalance(value) {
+  return value.toLocaleString("en-US", { style: "currency", currency: "USD" });
 }
 
 /* ================================================================
@@ -1478,21 +1545,9 @@ document.getElementById("demo-btn").addEventListener("click", () => {
    8. Derived measures, data assembly, sending, results
    ================================================================ */
 function computeBonus() {
-  if (state.finalPortfolio === null) return null;
-  const gain = state.finalPortfolio - 10000;
-  let b;
-  if (CONFIG.BONUS_RULE === "beat_index") {
-    const above = state.finalPortfolio - state.benchmarkValue;
-    b = above >= CONFIG.GAIN_THRESHOLD ? Math.min(CONFIG.BONUS_MAX, CONFIG.BONUS_PER_100_GAIN * above / 100) : 0;
-  } else if (CONFIG.BONUS_RULE === "gain") {
-    b = gain >= CONFIG.GAIN_THRESHOLD ? Math.min(CONFIG.BONUS_MAX, CONFIG.BONUS_PER_100_GAIN * gain / 100) : 0;
-  } else if (CONFIG.BONUS_RULE === "gain_flat") {
-    b = gain >= CONFIG.GAIN_THRESHOLD ? CONFIG.BONUS_FLAT : 0;
-  } else {
-    b = CONFIG.BONUS_BASE + CONFIG.BONUS_PER_1000 * gain / 1000;
-    b = Math.min(CONFIG.BONUS_MAX, Math.max(CONFIG.BONUS_MIN, b));
-  }
-  return Math.round(b * 100) / 100;
+  if (state.finalPortfolio === null || state.benchmarkValue === null) return null;
+  const marginCents = Math.round(state.finalPortfolio * 100) - Math.round(state.benchmarkValue * 100);
+  return marginCents >= Math.round(CONFIG.GAIN_THRESHOLD * 100) ? CONFIG.BONUS_FLAT : 0;
 }
 function taskMeasures() {
   const tr = state.trades;
@@ -1557,8 +1612,8 @@ function assembleParticipant(stage) {
     endedInvested: gameDone ? state.endedInvested : null,
     bonusAmount: computeBonus(),
     bonusRule: CONFIG.BONUS_RULE,
-    bonusSettings: [CONFIG.BONUS_PER_100_GAIN, CONFIG.BONUS_FLAT, CONFIG.BONUS_BASE, CONFIG.BONUS_PER_1000,
-                    CONFIG.BONUS_MIN, CONFIG.BONUS_MAX, CONFIG.GAIN_THRESHOLD].join("|"),
+    // Preserve the existing seven-field export layout (inactive rates are zero).
+    bonusSettings: [0, CONFIG.BONUS_FLAT, 0, 0, 0, CONFIG.BONUS_FLAT, CONFIG.GAIN_THRESHOLD].join("|"),
     pausedSec: +(state.pausedMs / 1000).toFixed(2),
     nPauses: state.pauses.length,
     nReloads: state.nReloads,
@@ -1631,19 +1686,19 @@ function post(body, noCors) {    // one save attempt
   const timer = setTimeout(() => ctrl.abort(), SEND_TIMEOUT_MS);
   const opts = { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body, signal: ctrl.signal };
   if (noCors) opts.mode = "no-cors";
-  const p = fetch(CONFIG.DATA_URL, opts).then(r => (noCors ? "" : r.text()));
+  const p = fetch(CONFIG.DATA_URL, opts).then(r => (noCors || !r.ok ? "" : r.text()));
   const clear = () => clearTimeout(timer);
   p.then(clear, clear);
   return p;
 }
 function sendData(stage) {
-  if (!CONFIG.DATA_URL) return Promise.resolve("failed");
+  if (LOCAL_PREVIEW || !CONFIG.DATA_URL) return Promise.resolve("failed");
   const body = JSON.stringify(assemblePayload(stage));
   return post(body, false).then(t => (t.trim() === "ok" ? "confirmed" : "failed"))
     .catch(() => post(body, true).then(() => "unconfirmed").catch(() => "failed"));
 }
 function sendBeacon(stage) {
-  if (!CONFIG.DATA_URL || !navigator.sendBeacon) return;
+  if (LOCAL_PREVIEW || !CONFIG.DATA_URL || !navigator.sendBeacon) return;
   try { navigator.sendBeacon(CONFIG.DATA_URL, new Blob([JSON.stringify(assemblePayload(stage))], { type: "text/plain;charset=utf-8" })); }
   catch (e) { /* nothing else can be done while the page is closing */ }
 }
@@ -1651,13 +1706,12 @@ function sendBeacon(stage) {
 function showResults() {
   const pf = state.finalPortfolio, bench = state.benchmarkValue;
   const box = document.getElementById("results-box");
-  const diff = pf - bench;
   const pct = x => (x >= 0 ? "+" : "") + x.toFixed(2) + "%";
-  const verdict = diff >= CONFIG.GAIN_THRESHOLD ? "Your money grew more than the market, so you are eligible for a bonus through Prolific."
-                : diff < -0.5 ? "Your money did not grow more than the market."
-                : "Your money grew about as much as the market.";
+  const amount = computeBonus();
+  const verdict = amount > 0 ? `You earned a ${money(amount)} bonus through Prolific.`
+    : "Your final balance was below the bonus threshold.";
   box.innerHTML =
-    `<div class="result-row"><span class="k">Your money at the end (virtual)</span><span class="v">${fmt$(pf)} (${pct((pf / 10000 - 1) * 100)})</span></div>
+    `<div class="result-row"><span class="k">Your money at the end (virtual)</span><span class="v">${fmtBalance(pf)} (${pct((pf / 10000 - 1) * 100)})</span></div>
      <div class="result-row"><span class="k">The market over the game</span><span class="v">${pct((bench / 10000 - 1) * 100)}</span></div>
      <div class="result-row"><span class="k">Trades you made</span><span class="v">${state.trades.length}</span></div>
      <p style="margin-top:12px;font-weight:600">${verdict}</p>`;
@@ -1670,14 +1724,14 @@ function sendWithRetries(stage, attempts) {
   });
 }
 function showCompletion() {
-  if (!COMPLETION_URL || !prolific.pid) return;
+  if (LOCAL_PREVIEW || !COMPLETION_URL || !prolific.pid) return;
   document.getElementById("completion-code").textContent = CONFIG.PROLIFIC_COMPLETION_CODE;
   document.getElementById("prolific-box").classList.remove("hidden");
   if (!state.ts.completionShown) { stamp("completionShown"); saveProgress(); }
 }
 function afterSave(res) {
   const statusEl = document.getElementById("save-status");
-  if (res !== "failed") {
+  if (res === "confirmed") {
     state.completeSent = true;
     statusEl.textContent = "Your responses have been saved.";
     document.getElementById("fail-box").classList.add("hidden");
@@ -1693,6 +1747,10 @@ function afterSave(res) {
 }
 function finish() {
   showResults();
+  if (LOCAL_PREVIEW) {
+    document.getElementById("save-status").textContent = "Local preview complete. Responses stayed on this device.";
+    return;
+  }
   if (!CONFIG.DATA_URL) {
     document.getElementById("save-status").textContent =
       "Test copy: no DATA_URL is set in the code, so nothing was saved. This is expected while testing.";
@@ -1705,8 +1763,7 @@ function finish() {
 }
 document.getElementById("prolific-btn").addEventListener("click", () => {
   stamp("prolificClicked");
-  if (CONFIG.DATA_URL && !state.completeSent) sendBeacon("complete");
-  state.completeSent = true;
+  // pagehide sends one last copy if a receipt has not arrived.
   saveProgress();
   window.location.href = COMPLETION_URL;
 });
@@ -1721,7 +1778,7 @@ document.getElementById("retry-btn").addEventListener("click", () => {
    Works only when a Prolific ID is in the link. For testing, add
    &PROLIFIC_PID=test1 to the link and change the number for a fresh start.
    ================================================================ */
-const PERSIST = !!prolific.pid && !BLOCK_DEVICE;
+const PERSIST = !!prolific.pid && !BLOCK_DEVICE && !LOCAL_PREVIEW;
 const STORE_KEY = "study1_progress_" + CONFIG.STUDY_VERSION + "_" + PHASE + "_" + prolific.pid + (TEST_MODE ? "_test" : "");
 function saveProgress() {
   if (!PERSIST || currentScreen === null) return;
@@ -1732,6 +1789,16 @@ function saveProgress() {
     localStorage.setItem(STORE_KEY, JSON.stringify({
       screen: currentScreen, phase: gameTimer ? phase : null, state, game, savedAt: Date.now() }));
   } catch (e) { /* storage blocked or full: the study still runs, it just cannot resume */ }
+}
+function restoreGate() {
+  show("scr-gate");
+  prepareMarket("practice");
+  const saved = state.practiceClose;
+  if (saved) { tick = saved.tick; invested = saved.invested; cash = saved.cash; units = saved.units; }
+  practiceBanner.textContent = "Practice complete";
+  tradeBtn.disabled = true; hudInvested = null;
+  resizeCanvas(); updateHud(); drawChart();
+  if (state.ts.gatePassed) openGateReady();
 }
 function restoreProgress() {
   if (!PERSIST) return false;
@@ -1745,11 +1812,22 @@ function restoreProgress() {
   const s = snap.screen;
   if (s === "scr-game") {
     if (snap.phase === "real" && snap.game) { resumeAfterReload(snap); return true; }
-    if (state.ts.gatePassed) { show("scr-gate"); openGateReady(); return true; }
+    if (state.ts.gatePassed) { restoreGate(); return true; }
     state.practiceTrades = [];                    // closed during practice: restart the practice
     show("scr-game"); startSession("practice"); return true;
   }
-  if (s === "scr-gate") { show("scr-gate"); if (state.ts.gatePassed) openGateReady(); return true; }
+  if (s === "scr-instructions") { show(s); renderTutorial(); return true; }
+  if (s === "scr-gate") { restoreGate(); return true; }
+  if (s === "scr-balance") {
+    showBalance();
+    prepareMarket("real"); tick = sessionTicks;
+    invested = state.endedInvested;
+    cash = invested ? 0 : state.finalPortfolio;
+    units = invested ? state.finalPortfolio / activePrices[tick] : 0;
+    tradeBtn.disabled = true; hudInvested = null;
+    resizeCanvas(); updateHud(); drawChart();
+    return true;
+  }
   if (s === "scr-manip") { show("scr-manip"); buildManipCheck(); return true; }
   if (s === "scr-done") {
     show("scr-done"); showResults();
