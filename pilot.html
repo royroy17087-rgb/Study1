@@ -152,6 +152,7 @@
   .gate-rules summary{color:var(--accent-dark);cursor:pointer;font-weight:600;}
   .gate-rules p{margin:8px 0;}
   #gate-heading:focus,#ready-heading:focus,#tutorial-heading:focus{outline:none;}
+  #gate-heading{scroll-margin-top:16px;}
   #gate-ready{
     position:fixed;inset:0;margin:auto;width:min(400px,calc(100% - 32px));max-height:calc(100dvh - 32px);
     padding:clamp(22px,4vw,36px);border:1px solid var(--line);border-top:3px solid var(--accent);
@@ -174,7 +175,13 @@
     color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:10px;
     margin-bottom:16px;font-size:.85rem;font-weight:600;
   }
-  #test-banner{color:var(--muted);font-size:.8rem;margin:0 auto 10px;max-width:756px;}
+  #market-layout[data-focus="instructions"] #scr-game,
+  #market-layout[data-focus="trading"] #session-help{filter:blur(3px);opacity:.45;pointer-events:none;}
+  .use-data-field{border:0;border-top:1px solid var(--line);padding-top:16px;margin-top:26px;}
+  .use-data-field legend{float:left;width:100%;font-weight:600;margin-bottom:6px;}
+  .use-data-field .radio-list{clear:both;display:flex;flex-wrap:wrap;gap:4px 22px;}
+  .use-data-field .radio-list input{flex:none;}
+  #intro-heading:focus,#balance-heading:focus{outline:none;}
   #game-header{display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:8px 12px;margin-bottom:18px;}
   .stat .lab{font-size:.8rem;color:var(--muted);}
   .stat .val{font-size:1.22rem;font-weight:620;font-variant-numeric:tabular-nums;}
@@ -197,15 +204,6 @@
   #trade-btn:disabled{opacity:.65;cursor:default;}
   #trade-btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
 
-  /* manipulation check */
-  .mc-item{border-top:1px solid var(--line); padding:18px 0 14px;}
-  .mc-item .qtext{font-weight:600; margin-bottom:10px;}
-  .mc-item canvas{display:block; border:1px solid var(--line); border-radius:8px; background:#fff; margin-bottom:10px; max-width:100%;}
-  .mc-opts{display:flex; gap:8px; flex-wrap:wrap;}
-  .mc-opts label{border:1px solid var(--line); border-radius:8px; padding:8px 16px; cursor:pointer; user-select:none; font-size:.92rem;}
-  .mc-opts input{display:none;}
-  .mc-opts label.sel{background:var(--accent); color:#fff; border-color:var(--accent);}
-
   /* results */
   .result-row{display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line);
               font-variant-numeric:tabular-nums;}
@@ -215,19 +213,8 @@
     #market-layout{grid-template-columns:minmax(0,1fr);}
     #scr-game.card{position:relative;grid-column:1;grid-row:1;}
     #market-layout .market-side{grid-column:1;grid-row:2;border-left:0;border-top:1px solid var(--line);}
-    #market-layout[data-view="scr-gate"] #scr-game{padding:8px 18px;background:var(--card);}
-    #market-layout[data-view="scr-gate"] #practice-banner{margin:0;padding:0;border:0;}
-    #market-layout[data-view="scr-gate"] #game-header,
-    #market-layout[data-view="scr-gate"] .trade-controls{display:none;}
-    #market-layout[data-view="scr-gate"] #chart{
-      --thumbnail-height:clamp(56px,13vh,88px);
-      height:var(--thumbnail-height);width:min(100%,calc(var(--thumbnail-height) * var(--practice-aspect,2.4)));
-      margin-inline:auto;
-    }
-  }
-  @media(min-height:560px) and (max-width:760px){
-    #market-layout[data-view="scr-gate"] #scr-game{position:sticky;top:0;z-index:1;}
-    #scr-gate input,#scr-gate summary,#scr-gate button{scroll-margin-top:140px;}
+    #market-layout[data-focus="instructions"] .market-side{grid-row:1;border-top:0;}
+    #market-layout[data-focus="instructions"] #scr-game{grid-row:2;position:relative;top:auto;border-top:1px solid var(--line);}
   }
   @media (max-width:520px){
     .card{padding:22px 16px;}
@@ -240,7 +227,6 @@
 <body>
 <div class="wrap">
 
-<div id="test-banner" class="hidden"></div>
 
 <!-- ============ 0. DEVICE BLOCK ============ -->
 <section id="scr-device" class="card hidden">
@@ -304,13 +290,20 @@
      page) so that your place goes to someone else. You can then close this window.</p>
 </section>
 
-<!-- ============ 2. INSTRUCTIONS ============ -->
+<!-- ============ 2. TASK INTRODUCTION AND TUTORIAL ============ -->
+<section id="scr-intro" class="card hidden">
+  <h1 id="intro-heading" tabindex="-1">The trading task</h1>
+  <p>You will trade in a simulated market. You start with <strong>$10,000 in virtual money</strong>. You can keep it invested or move it into cash. Your goal is to finish with as much virtual money as you can.</p>
+  <p>The tutorial will show you how to read the screen and use the trading button. You will then practice for <span class="practice-duration"></span> and answer three questions. The main trading task lasts <span class="session-duration"></span>.</p>
+  <button class="primary" id="tutorial-start" type="button">Start tutorial</button>
+</section>
+
 <div id="market-layout" class="hidden">
 <section id="scr-instructions" class="card market-side hidden">
-  <h1 id="tutorial-heading" tabindex="-1">Try the market game</h1>
-  <p id="practice-intro">You start with <strong>$10,000 in virtual money</strong>, invested in the market. The chart shows how the price changes.</p>
-  <p><span class="bonus-text"></span></p>
-  <button class="primary hidden" id="start-practice-btn" type="button">Start free practice</button>
+  <h1 id="tutorial-heading" tabindex="-1">Practice instructions</h1>
+  <p>The practice round lasts <span class="practice-duration"></span>. You start with $10,000 invested at a market price of 100.00.</p>
+  <p>Click SELL to move your money into cash. Click BUY to put your cash back into the market. You can use the button as often as you like during practice.</p>
+  <button class="primary hidden" id="start-practice-btn" type="button">Start practice</button>
 </section>
 
 <!-- ============ 3. GAME (practice and real) ============ -->
@@ -359,7 +352,8 @@
 <section id="scr-gate" class="card market-side hidden">
   <div id="gate-questions">
     <h1 id="gate-heading" tabindex="-1">Practice complete</h1>
-    <p>Answer these three questions before starting the game.</p>
+    <p>The main task starts with a new $10,000 balance. Read how the bonus works, then answer the three questions.</p>
+    <p class="bonus-text"></p>
 
     <fieldset class="gate-field">
       <legend>1. What happens when you press SELL?</legend>
@@ -388,7 +382,6 @@
     <details class="gate-rules" id="gate-rules">
       <summary>Review the game rules</summary>
       <p>SELL moves all your money into cash. BUY puts it back into the market.</p>
-      <p><span class="bonus-text"></span></p>
       <p id="bonus-example"></p>
     </details>
     <p class="warn hidden" role="alert" id="gate-warn">Check your answers and try again. You can review the game rules here.</p>
@@ -400,7 +393,7 @@
   <h1 id="session-title"></h1><p id="session-prompt"></p>
 </aside>
 <section id="scr-balance" class="card market-side hidden">
-  <h1>Game complete</h1>
+  <h1 id="balance-heading" tabindex="-1">Trading complete</h1>
   <p>Your final virtual balance</p><strong id="final-balance"></strong>
   <p><button type="button" class="primary" id="balance-next">Continue to questions</button></p>
 </section>
@@ -408,10 +401,10 @@
 
 <dialog id="gate-ready" aria-label="Start the trading game">
   <div id="ready-intro">
-    <h2 id="ready-heading" tabindex="-1">Ready to trade?</h2>
-    <p>You start with <strong id="start-pos-text">$10,000 in the market</strong>. Try to finish with as much money as you can. You can trade as often as you like or stay invested.</p>
-    <p class="muted">Game time: <span class="session-duration"></span></p>
-    <button class="primary" id="real-game-btn" type="button">Start the game</button>
+    <h2 id="ready-heading" tabindex="-1">Start the trading task</h2>
+    <p>You start with <strong id="start-pos-text">$10,000 in the market</strong>. Your goal is to finish with as much virtual money as you can. You can trade as often as you like or keep your starting position.</p>
+    <p class="muted">Trading lasts <span class="session-duration"></span>.</p>
+    <button class="primary" id="real-game-btn" type="button">Start trading</button>
   </div>
   <div id="countdown-panel" class="hidden" tabindex="-1">
     <p>Trading starts in</p>
@@ -422,23 +415,11 @@
 <!-- ============ 4. POST-TASK STATE ============ -->
 <section id="scr-posttask" class="card hidden">
   <div class="eyebrow">Part 2 of 3 · About the game you just played</div>
-  <h1>A few quick questions</h1>
+  <h1>Your experience during trading</h1>
   <p class="muted">Move each slider to show how you felt during the game.</p>
   <div id="posttask-items"></div>
   <p class="warn hidden" id="posttask-warn">Please answer all questions before continuing.</p>
   <button class="primary" id="posttask-btn">Continue</button>
-</section>
-
-<!-- ============ 5. MANIPULATION CHECK ============ -->
-<section id="scr-manip" class="card hidden">
-  <div class="eyebrow">Part 2 of 3 · About the game you just played</div>
-  <h1>Parts of the price chart</h1>
-  <p class="muted">Below are three 30-second parts of the chart you just saw. For each one, choose
-     whether the price was mostly <strong>rising</strong>, mostly <strong>falling</strong>, or mostly
-     <strong>unchanged</strong>.</p>
-  <div id="mc-items"></div>
-  <p class="warn hidden" id="mc-warn">Please answer all three before continuing.</p>
-  <button class="primary" id="mc-btn">Continue</button>
 </section>
 
 <!-- ============ 6. ASRS ============ -->
@@ -505,27 +486,12 @@
       <option value="7">7: Much better than average</option>
     </select></div>
 
-  <div class="field"><span>Suppose you had $100 in a savings account and the interest rate was 2% per year. After 5 years, how much do you think you would have in the account if you left the money to grow?</span>
-    <div class="radio-list">
-      <label><input type="radio" name="flit1" value="more"> More than $102</label>
-      <label><input type="radio" name="flit1" value="exact"> Exactly $102</label>
-      <label><input type="radio" name="flit1" value="less"> Less than $102</label>
-      <label><input type="radio" name="flit1" value="dk"> Don't know</label>
-    </div></div>
-
   <div class="field"><span>Imagine that the interest rate on your savings account was 1% per year and inflation was 2% per year. After 1 year, how much would you be able to buy with the money in this account?</span>
     <div class="radio-list">
       <label><input type="radio" name="flit2" value="more"> More than today</label>
       <label><input type="radio" name="flit2" value="same"> Exactly the same</label>
       <label><input type="radio" name="flit2" value="less"> Less than today</label>
       <label><input type="radio" name="flit2" value="dk"> Don't know</label>
-    </div></div>
-
-  <div class="field"><span>Please indicate whether this statement is true or false: "Buying a single company's stock usually provides a safer return than a stock mutual fund."</span>
-    <div class="radio-list">
-      <label><input type="radio" name="flit3" value="true"> True</label>
-      <label><input type="radio" name="flit3" value="false"> False</label>
-      <label><input type="radio" name="flit3" value="dk"> Don't know</label>
     </div></div>
 
   <div class="field"><span>In the past 12 months, how often have you gambled (e.g., lottery, sports betting, casino, or online gambling)?</span>
@@ -568,19 +534,17 @@
       <option>Prefer not to say</option>
     </select></div>
 
-  <div class="field" style="border-top:1px solid var(--line); padding-top:18px; margin-top:26px">
-    <span>Is there any reason we should not use your data in this study? For example, you were often
-      distracted, did not take the game seriously, or had technical problems. Your answer will not
-      affect your payment or your bonus.</span>
+  <fieldset class="use-data-field">
+    <legend>May we use your data? Your choice will not affect your payment.</legend>
     <div class="radio-list">
-      <label><input type="radio" name="useme" value="use"> No, you can use my data</label>
-      <label><input type="radio" name="useme" value="dontuse"> Yes, please do not use my data</label>
+      <label><input type="radio" name="useme" value="use"> You can use my data.</label>
+      <label><input type="radio" name="useme" value="dontuse" aria-controls="useme-why-wrap"> You should not use my data because…</label>
     </div>
-    <div id="useme-why-wrap" class="hidden" style="margin-top:8px">
-      <span style="font-weight:400">If you like, tell us briefly why (optional)</span>
+    <div id="useme-why-wrap" class="hidden">
+      <label for="useme-why">Reason (optional)</label>
       <input type="text" id="useme-why" maxlength="300" style="max-width:100%">
     </div>
-  </div>
+  </fieldset>
 
   <div class="field hidden" id="pilot-wrap" style="border-top:1px solid var(--line); padding-top:18px; margin-top:26px">
     <span>Did anything not work as expected? For example, the game froze, a button did not respond,
@@ -588,14 +552,14 @@
     <textarea id="pilot-feedback" maxlength="1000"></textarea>
   </div>
 
-  <p class="warn hidden" id="demo-warn">Please complete all fields before continuing.</p>
+  <p class="warn hidden" id="demo-warn">Please answer the required questions before submitting.</p>
   <button class="primary" id="demo-btn">Finish and submit</button>
 </section>
 
 <!-- ============ 8. THANK YOU / RESULTS ============ -->
 <section id="scr-done" class="card hidden">
   <div class="eyebrow">Study complete</div>
-  <h1>Thank you for taking part!</h1>
+  <h1>Thank you for taking part.</h1>
   <p id="save-status" class="muted">Saving your responses...</p>
 
   <div id="prolific-box" class="hidden">
@@ -614,18 +578,11 @@
     <button class="secondary" id="retry-btn" style="margin-left:0">Try saving again</button>
   </div>
 
-  <h2>How did you do?</h2>
+  <h2>Your trading results</h2>
   <div id="results-box"></div>
 
   <h2>About this study</h2>
-  <p class="muted">The price movements were pre-programmed and the same for everyone. They were not
-     real market data, and nothing in the game is investment advice. The study looks at how
-     everyday attention and activity relate to trading decisions. The dollars in the game were
-     virtual. Your payment is the amount listed on Prolific, plus any bonus, paid through
-     Prolific.</p>
-  <p class="muted">The attention questionnaire is a research measure, not a diagnostic test, and
-     no individual results are produced from it. If you have concerns about your attention or
-     about gambling, you may wish to speak to a doctor or a local support service.</p>
+  <p>We are studying how people with and without ADHD symptoms make trading decisions. Everyone saw the same simulated market prices.</p>
 </section>
 
 </div>
@@ -640,11 +597,11 @@
    2. PROLIFIC_COMPLETION_CODE: the code from the Prolific study page
       ("I'll redirect them using a URL"). Use a separate Prolific study
       for the pilot, with its own code.
-   3. The pilot pays a fixed bonus for beating buy-and-hold by the configured threshold.
+   3. Set up the Prolific study in USD. The bonus rate below applies to percentage points above the market return.
    4. Fill ETHICS_APPROVAL_NUMBER after approval and confirm the contact details.
    ================================================================ */
 const CONFIG = {
-  STUDY_VERSION: "study1-pilot-v2.3",
+  STUDY_VERSION: "study1-pilot-v2.4",
   PHASE: "pilot",                // pilot copy: data are marked as pilot data and the feedback question is shown
   // Google Apps Script Web App URL (see study1_datasheet.gs):
   DATA_URL: "https://script.google.com/macros/s/AKfycbxZTmVdA1Ju-YtHPJiy19_hgCn9gMQB7_dRDiIJSfKUcxEXhkAyPur1saIk0o9dgSQHsg/exec",
@@ -686,15 +643,10 @@ const CONFIG = {
   // "random"   = 50/50 invested or cash (counterbalancing option, see notes).
   START_POSITION: "invested",
 
-  // The fixed Prolific reward is set on Prolific. The qualifying margin is in virtual dollars.
-  BONUS_RULE: "beat_index_flat",
-  BONUS_FLAT: 0.50,
-  GAIN_THRESHOLD: 1,
-  BONUS_CURRENCY: "£",
-
-  // ---- Manipulation check: which block supplies each extract (0-based index) ----
-  MC_BLOCKS: { rising: 3, falling: 2, flat: 1 },
-  MC_SPAN_POINTS: 10,            // vertical span of each extract in index points (same px-per-point as the game)
+  // Both returns use the same $10,000 starting balance. One percentage point is $100 virtual.
+  BONUS_RULE: "beat_index_linear_usd",
+  BONUS_CENTS_PER_POINT: 10,
+  BONUS_CURRENCY: "USD",
 
   // ---- Flags and derived measures ----
   // The game clock stops whenever the page is hidden (tab switched, window
@@ -818,16 +770,16 @@ const Y_HI = CONFIG.Y_MAX;
 /* ================================================================
    Participant-facing text about money, written from CONFIG
    ================================================================ */
-function money(x) { return CONFIG.BONUS_CURRENCY + x.toFixed(2); }
+function money(x) { return x.toLocaleString("en-US", { style: "currency", currency: CONFIG.BONUS_CURRENCY }); }
 if (CONFIG.ETHICS_APPROVAL_NUMBER) {
   document.getElementById("ethics-approval").textContent = " Approval number: " + CONFIG.ETHICS_APPROVAL_NUMBER + ".";
 }
-function bonusText() {
-  return `We work out what your $10,000 would be worth at the end if you stayed invested the whole game. If you finish at least $${CONFIG.GAIN_THRESHOLD} above that amount, you earn a ${money(CONFIG.BONUS_FLAT)} bonus.`;
-}
-document.querySelectorAll(".bonus-text").forEach(el => el.textContent = bonusText());
+const rateUSD = CONFIG.BONUS_CENTS_PER_POINT / 100;
+document.querySelector(".bonus-text").textContent =
+  `We compare your final balance with what you would have if you left your $10,000 invested. Every extra $100 earns you ${money(rateUSD)} in US dollars. For example, an extra $50 earns ${money(rateUSD / 2)}. We round your bonus to the nearest cent.`;
 document.getElementById("bonus-example").textContent =
-  `For example, if staying invested would leave you with $10,200, you would need at least ${fmt$(10200 + CONFIG.GAIN_THRESHOLD)} to earn the bonus.`;
+  `For example, if staying invested would leave you with $10,200 and you finish with $10,500, your bonus is ${money(3 * rateUSD)}.`;
+document.querySelectorAll(".practice-duration").forEach(el => el.textContent = PRACTICE_SEC_EFF + " seconds");
 document.querySelectorAll(".session-duration").forEach(el => el.textContent = TEST_MODE ? "30 seconds" : "3 minutes");
 
 /* ================================================================
@@ -859,7 +811,6 @@ const state = {
   pausedMs: 0,
   practicePauses: 0,
   nReloads: 0,
-  mcOrder: [],
   gateFails: 0,
   gateAttempts: [],             // every attempt at the comprehension questions
   ignored: { keyboard: 0, whilePaused: 0 },   // button presses that were not counted as trades
@@ -868,9 +819,8 @@ const state = {
   benchmarkValue: null,
   endedInvested: null,
   timeInvestedMs: 0,
-  gameScale: null,              // px per tick and px per index point, for the extracts
+  gameScale: null,              // measured chart dimensions
   postTask: {},
-  mc: {},
   asrs: {},
   attentionCheckResponse: null,
   demographics: {},
@@ -900,13 +850,19 @@ window.addEventListener("unhandledrejection", e => logError(e.reason, "promise")
    Screen navigation
    ================================================================ */
 const marketLayout = document.getElementById("market-layout");
-const screens = ["scr-device","scr-consent","scr-declined","scr-instructions","scr-game","scr-gate",
-                 "scr-posttask","scr-manip","scr-asrs","scr-demo","scr-done","scr-balance"];
+const screens = ["scr-device","scr-consent","scr-declined","scr-intro","scr-instructions","scr-game","scr-gate",
+                 "scr-posttask","scr-asrs","scr-demo","scr-done","scr-balance"];
+function setMarketFocus(focus) {
+  marketLayout.dataset.focus = focus;
+  document.getElementById("scr-game").inert = focus === "instructions";
+  document.getElementById("session-help").inert = focus === "trading";
+}
 function show(id) {
   screens.forEach(s => document.getElementById(s).classList.add("hidden"));
   const inMarket = ["scr-instructions", "scr-game", "scr-gate", "scr-balance"].includes(id);
   marketLayout.classList.toggle("hidden", !inMarket);
   marketLayout.dataset.view = id;
+  setMarketFocus(id === "scr-gate" || id === "scr-balance" ? "instructions" : id === "scr-game" ? "trading" : "");
   document.getElementById("session-help").classList.toggle("hidden", id !== "scr-game");
   document.getElementById(id).classList.remove("hidden");
   if (inMarket) document.getElementById("scr-game").classList.remove("hidden");
@@ -918,21 +874,6 @@ if (state.startPosition === "cash") {
   document.getElementById("start-pos-text").textContent = "$10,000 in cash";
 }
 if (PHASE === "pilot") document.getElementById("pilot-wrap").classList.remove("hidden");
-(function testBanner() {
-  const notes = [];
-  if (LOCAL_PREVIEW) notes.push("local preview, responses stay on this device");
-  if (TEST_MODE) notes.push("test mode (5-second blocks)");
-  if (!CONFIG.DATA_URL) notes.push("no DATA_URL set, nothing is saved");
-  if (!CONFIG.PROLIFIC_COMPLETION_CODE) notes.push("no Prolific completion code set");
-  if (notes.length && (LOCAL_PREVIEW || TEST_MODE || !prolific.pid)) {
-    const b = document.getElementById("test-banner");
-    b.textContent = LOCAL_PREVIEW && !TEST_MODE
-      ? "Local preview · Responses stay on this device"
-      : "Testing copy: " + notes.join("; ") + ".";
-    b.classList.remove("hidden");
-  }
-})();
-
 /* ================================================================
    1. Consent
    ================================================================ */
@@ -941,6 +882,12 @@ const consentBtn = document.getElementById("consent-btn");
 consentCheck.addEventListener("change", () => consentBtn.disabled = !consentCheck.checked);
 consentBtn.addEventListener("click", () => {
   stamp("consent");
+  show("scr-intro");
+  document.getElementById("intro-heading").focus();
+});
+document.getElementById("tutorial-start").addEventListener("click", () => {
+  if (currentScreen !== "scr-intro") return;
+  stamp("tutorialStart");
   show("scr-instructions");
   renderTutorial();
 });
@@ -960,7 +907,7 @@ const tutorialSteps = [
   { target: "price-stat", event: "tutorialPrice", prompt: "This is the current market price. While your money is invested, its value rises and falls with this price." },
   { target: "chart-area", event: "tutorialChart", prompt: "The line tracks the market price. The ring marks the current price. The dollar amount beside it is your balance." },
   { target: "trade-controls", event: "tutorialSell", prompt: "Your money is invested. Click SELL to move it all into cash." },
-  { target: "trade-controls", event: "tutorialBuy", prompt: "Your cash stayed at $10,000 while the price moved. Click BUY to invest it all again." }
+  { target: "trade-controls", event: "tutorialBuy", prompt: "You now have $10,000 in cash. Click BUY to put this money into the market." }
 ];
 const tutorialTip = document.getElementById("trade-tip");
 const tutorialContinue = document.getElementById("tutorial-continue");
@@ -1004,15 +951,18 @@ document.getElementById("gate-btn").addEventListener("click", () => {
 });
 function focusGateHeading(id) {
   document.getElementById(id).focus({ preventScroll: true });
-  marketLayout.scrollIntoView({ block: "start", behavior: "instant" });
+  document.getElementById(id).scrollIntoView({ block: "start", behavior: "instant" });
 }
 function openGateReady() {
   marketLayout.dataset.view = "ready";
   document.getElementById("scr-gate").classList.add("hidden");
   document.getElementById("session-help").classList.remove("hidden");
+  setMarketFocus("");
+  prepareMarket("real");
   setSessionHelp("ready");
-  resizeCanvas(); drawChart();
-  // Bring the frozen chart back into view if the participant submitted from down the page.
+  hudInvested = null;
+  resizeCanvas(); updateHud(); drawChart();
+  // Bring the opening market display back into view if the participant submitted from down the page.
   marketLayout.scrollIntoView({ block: "start", behavior: "instant" });
   if (!readyDialog.open) readyDialog.showModal();
   document.getElementById("ready-heading").focus({ preventScroll: true });
@@ -1117,8 +1067,7 @@ function drawChart() {
   const X = g => 14 + ((g - left) / Math.max(WIN_TICKS - 1, 1)) * (w - 28) * LEAD;
   const Y = p => h - 14 - ((p - Y_LO) / (Y_HI - Y_LO)) * (h - 28);
   if (phase === "real") {
-    state.gameScale = { pxPerTick: pxPerTick,
-                        pxPerPoint: (h - 28) / (Y_HI - Y_LO), canvasW: Math.round(w), canvasH: Math.round(h) };
+    state.gameScale = { canvasW: Math.round(w), canvasH: Math.round(h) };
   }
   // Faint gridlines at round index levels. No price labels, so the axis does
   // not reveal the range the price will move in.
@@ -1362,19 +1311,20 @@ function positionTutorialTip() {
   else if (top < 0) window.scrollBy(0, top);
 }
 
-// Reading the display holds the practice path still. Each guided order then
-// advances it by three seconds to show what happened to the participant's money.
+// The tutorial advances only when the participant acts.
 function renderTutorial() {
   prepareMarket("practice");
   const step = tutorialSteps[state.tutorialStep];
-  const completedOrders = tutorialSteps.slice(0, state.tutorialStep).filter(s => s.target === "trade-controls").length;
-  const stride = Math.round(3000 / CONFIG.TICK_MS);
-  tick = completedOrders * stride;
-  if (completedOrders === 1) { invested = false; cash = 10000; units = 0; }
-  if (completedOrders === 2) units = 10000 / activePrices[stride];
+  // After the guided sale, show the practice market a few seconds later, with the balance in cash.
+  // Completing the tutorial restores the opening values for the separate practice round.
+  if (step?.event === "tutorialBuy") {
+    tick = Math.round(3000 / CONFIG.TICK_MS);
+    invested = false; cash = 10000; units = 0;
+  }
+  setMarketFocus(step ? "" : "instructions");
   const instructions = document.getElementById("scr-instructions");
   const startPractice = document.getElementById("start-practice-btn");
-  practiceBanner.textContent = "Guided practice";
+  practiceBanner.textContent = step ? "Guided practice" : "Practice round";
   marketLayout.toggleAttribute("data-guiding", !!step);
   instructions.inert = !!step;
   tutorialTip.parentElement.classList.remove("tutorial-target");
@@ -1399,22 +1349,19 @@ function renderTutorial() {
     positionTutorialTip();
   } else {
     const heading = document.getElementById("tutorial-heading");
-    heading.textContent = "Ready for free practice?";
-    document.getElementById("practice-intro").textContent =
-      "You’re invested again. Try buying and selling on your own. Practice does not count toward your bonus.";
     startPractice.textContent = `Start ${PRACTICE_SEC_EFF}-second practice`;
     heading.focus({ preventScroll: true });
-    instructions.scrollIntoView({ block: "nearest" });
+    heading.scrollIntoView({ block: "nearest" });
   }
 }
 
 function setSessionHelp(stage) {
   const isPractice = stage === "practice";
-  document.getElementById("session-title").textContent = isPractice ? "Free practice" : "Market game";
+  document.getElementById("session-title").textContent = isPractice ? "Practice round" : "Trading task";
   document.getElementById("session-prompt").textContent = isPractice
-    ? `Try buying and selling for ${PRACTICE_SEC_EFF} seconds. Your practice balance is separate from the game.`
-    : "Try to finish with as much virtual money as you can. You can trade as often as you like or hold your position. The game ends automatically.";
-  practiceBanner.textContent = stage === "ready" ? "Practice chart · Paused" : "Practice round";
+    ? `Practice lasts ${PRACTICE_SEC_EFF} seconds. SELL moves your investment into cash. BUY puts your cash into the market.`
+    : "You can trade as often as you like or hold your position. Trading ends automatically.";
+  practiceBanner.textContent = "Practice round";
   tradeBtn.disabled = stage === "ready";
 }
 
@@ -1474,10 +1421,8 @@ function endSession() {
   updateHud(); drawChart();
   tradeBtn.disabled = true;
   if (phase === "practice") {
-    const chartAspect = canvas.clientWidth / Math.max(canvas.clientHeight, 1);
-    state.practiceClose = { tick, invested, cash, units, chartAspect };
-    canvas.style.setProperty("--practice-aspect", chartAspect);
-    practiceBanner.textContent = "Practice chart · Paused";
+    state.practiceClose = { tick, invested, cash, units };
+    practiceBanner.textContent = "Practice finished";
     stamp("practiceEnd");
     show("scr-gate");
     resizeCanvas(); drawChart();
@@ -1496,6 +1441,7 @@ function endSession() {
 function showBalance() {
   show("scr-balance");
   document.getElementById("final-balance").textContent = fmtBalance(state.finalPortfolio);
+  document.getElementById("balance-heading").focus();
 }
 function fmtBalance(value) {
   return value.toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -1546,77 +1492,6 @@ document.getElementById("posttask-btn").addEventListener("click", () => {
   }
   state.postTask = answers;
   stamp("postTaskDone");
-  show("scr-manip");
-  buildManipCheck();
-});
-
-/* ================================================================
-   5. Manipulation check: three unlabelled extracts, one per condition,
-   in random order, drawn at the same px-per-second and px-per-point as
-   the game chart so slopes look the same as during the game.
-   ================================================================ */
-let mcBuilt = false;
-function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function buildManipCheck() {
-  if (mcBuilt) return;
-  mcBuilt = true;
-  if (!state.mcOrder.length) state.mcOrder = shuffle(["rising", "falling", "flat"]);
-  const mcOrder = state.mcOrder;
-  const box = document.getElementById("mc-items");
-  const cardW = box.getBoundingClientRect().width || 680;
-  const sc = state.gameScale || { pxPerTick: 0.78, pxPerPoint: 34 };
-  let w = TICKS_PER_BLOCK * sc.pxPerTick + 28;
-  let h = CONFIG.MC_SPAN_POINTS * sc.pxPerPoint + 28;
-  const shrink = Math.min(1, cardW / w, 330 / h);   // keep the aspect ratio if it must shrink
-  w *= shrink; h *= shrink;
-  mcOrder.forEach((cond, idx) => {
-    const letter = "ABC"[idx];
-    const div = document.createElement("div");
-    div.className = "mc-item";
-    div.innerHTML = `<div class="qtext">Part ${letter}</div>
-      <canvas width="${Math.round(w)}" height="${Math.round(h)}" style="width:${Math.round(w)}px;height:${Math.round(h)}px"></canvas>
-      <div class="mc-opts">
-        <label><input type="radio" name="mc-${cond}" value="rising">Mostly rising</label>
-        <label><input type="radio" name="mc-${cond}" value="falling">Mostly falling</label>
-        <label><input type="radio" name="mc-${cond}" value="flat">Mostly unchanged</label>
-      </div>`;
-    div.querySelectorAll(".mc-opts label").forEach(l => l.addEventListener("click", () => {
-      div.querySelectorAll(".mc-opts label").forEach(x => x.classList.remove("sel"));
-      l.classList.add("sel"); l.querySelector("input").checked = true;
-    }));
-    box.appendChild(div);
-    drawExtract(div.querySelector("canvas"), cond, w, h);
-  });
-  saveProgress();
-}
-function drawExtract(cv, cond, w, h) {
-  const dpr = window.devicePixelRatio || 1;
-  cv.width = w * dpr; cv.height = h * dpr;
-  const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const b = CONFIG.MC_BLOCKS[cond];
-  const seg = PRICES.slice(b * TICKS_PER_BLOCK, (b + 1) * TICKS_PER_BLOCK + 1);
-  const mid = seg.reduce((s, x) => s + x, 0) / seg.length;
-  const half = CONFIG.MC_SPAN_POINTS / 2;
-  const lo = mid - half, hi = mid + half;
-  const X = i => 14 + (i / (seg.length - 1)) * (w - 28);
-  const Y = p => h - 14 - ((p - lo) / (hi - lo)) * (h - 28);
-  c.strokeStyle = "#e8ece6"; c.lineWidth = 1;
-  for (let g = 1; g <= 3; g++) { const gy = 14 + (g / 4) * (h - 28); c.beginPath(); c.moveTo(14, gy); c.lineTo(w - 14, gy); c.stroke(); }
-  c.strokeStyle = "#285e56"; c.lineWidth = 2; c.lineJoin = "round"; c.lineCap = "round"; c.beginPath();
-  seg.forEach((p, i) => i ? c.lineTo(X(i), Y(p)) : c.moveTo(X(i), Y(p)));
-  c.stroke();
-}
-document.getElementById("mc-btn").addEventListener("click", () => {
-  const res = {};
-  for (const cond of ["rising", "falling", "flat"]) {
-    const sel = document.querySelector(`input[name="mc-${cond}"]:checked`);
-    if (!sel) { document.getElementById("mc-warn").classList.remove("hidden"); return; }
-    res[cond] = sel.value;
-  }
-  const nCorrect = ["rising", "falling", "flat"].filter(c => res[c] === c).length;
-  state.mc = { order: state.mcOrder.join(">"), rising: res.rising, falling: res.falling, flat: res.flat,
-               nCorrect: nCorrect, pass: nCorrect === 3 };
-  stamp("manipDone");
   show("scr-asrs");
 });
 
@@ -1700,11 +1575,6 @@ document.querySelectorAll('input[name="useme"]').forEach(r => r.addEventListener
   document.getElementById("useme-why-wrap").classList.toggle("hidden", !no);
 }));
 document.getElementById("demo-btn").addEventListener("click", () => {
-  const flit = {};
-  for (const q of ["flit1", "flit2", "flit3"]) {
-    const sel = document.querySelector(`input[name="${q}"]:checked`);
-    flit[q] = sel ? sel.value : "";
-  }
   const d = {
     age: document.getElementById("d-age").value,
     sex: document.getElementById("d-sex").value,
@@ -1713,7 +1583,7 @@ document.getElementById("demo-btn").addEventListener("click", () => {
     investing: document.getElementById("d-invest").value,
     yearsInvesting: document.getElementById("d-years").value,
     knowledgeVsAvg: document.getElementById("d-know").value,
-    finlit1: flit.flit1, finlit2: flit.flit2, finlit3: flit.flit3,
+    finlit2: document.querySelector('input[name="flit2"]:checked')?.value || "",
     gambling: document.getElementById("d-gamble").value,
     finSituation: document.getElementById("d-finsit").value,
     adhdDiagnosis: document.getElementById("d-adhd").value,
@@ -1725,7 +1595,7 @@ document.getElementById("demo-btn").addEventListener("click", () => {
   const ageOk = d.age !== "" && +d.age >= 18 && +d.age <= 100;
   const yearsOk = d.yearsInvesting !== "" && +d.yearsInvesting >= 0 && +d.yearsInvesting <= 80;
   if (!ageOk || !d.sex || !d.education || !d.country || !d.investing || !yearsOk ||
-      !d.knowledgeVsAvg || !flit.flit1 || !flit.flit2 || !flit.flit3 || !d.gambling ||
+      !d.knowledgeVsAvg || !d.finlit2 || !d.gambling ||
       !d.finSituation || !d.adhdDiagnosis || (medNeeded && !d.adhdMedication) || !d.useMe) {
     document.getElementById("demo-warn").classList.remove("hidden"); return;
   }
@@ -1745,7 +1615,9 @@ document.getElementById("demo-btn").addEventListener("click", () => {
 function computeBonus() {
   if (state.finalPortfolio === null || state.benchmarkValue === null) return null;
   const marginCents = Math.round(state.finalPortfolio * 100) - Math.round(state.benchmarkValue * 100);
-  return marginCents >= Math.round(CONFIG.GAIN_THRESHOLD * 100) ? CONFIG.BONUS_FLAT : 0;
+  // 10,000 virtual cents equals one percentage point of the $10,000 starting balance.
+  const payoutCents = Math.round(Math.max(0, marginCents) * CONFIG.BONUS_CENTS_PER_POINT / 10000);
+  return payoutCents / 100;
 }
 function taskMeasures() {
   const tr = state.trades;
@@ -1786,8 +1658,6 @@ function assembleParticipant(stage) {
   // ASRS Part A screener (items 1-6): items 1-3 count from "Sometimes" (2), items 4-6 from "Often" (3).
   const partA = asrsDone ? [1, 2, 3].filter(i => a["asrs" + i] >= 2).length + [4, 5, 6].filter(i => a["asrs" + i] >= 3).length : null;
   const d = state.demographics;
-  const finLitScore = d.finlit1 !== undefined
-    ? (d.finlit1 === "more" ? 1 : 0) + (d.finlit2 === "less" ? 1 : 0) + (d.finlit3 === "false" ? 1 : 0) : null;
   const gameDone = state.finalPortfolio !== null;
   const p = {
     stage: stage,
@@ -1810,8 +1680,9 @@ function assembleParticipant(stage) {
     endedInvested: gameDone ? state.endedInvested : null,
     bonusAmount: computeBonus(),
     bonusRule: CONFIG.BONUS_RULE,
-    // Preserve the existing seven-field export layout (inactive rates are zero).
-    bonusSettings: [0, CONFIG.BONUS_FLAT, 0, 0, 0, CONFIG.BONUS_FLAT, CONFIG.GAIN_THRESHOLD].join("|"),
+    bonusCurrency: CONFIG.BONUS_CURRENCY, bonusCentsPerPercentagePoint: CONFIG.BONUS_CENTS_PER_POINT,
+    // Legacy parameter order: rate per $100, flat, base, rate per $1000, minimum, maximum, threshold.
+    bonusSettings: [rateUSD, 0, 0, 0, 0, "", 0].join("|"),
     pausedSec: +(state.pausedMs / 1000).toFixed(2),
     nPauses: state.pauses.length,
     nReloads: state.nReloads,
@@ -1822,9 +1693,6 @@ function assembleParticipant(stage) {
     flagPaused: state.pausedMs > CONFIG.PAUSE_FLAG_SEC * 1000,
     pt_bored: state.postTask.bored ?? null, pt_urge: state.postTask.urge ?? null,
     pt_engaged: state.postTask.engaged ?? null, pt_time_slow: state.postTask.time_slow ?? null,
-    mc_order: state.mc.order ?? null, mc_rising: state.mc.rising ?? null,
-    mc_falling: state.mc.falling ?? null, mc_flat: state.mc.flat ?? null,
-    mc_nCorrect: state.mc.nCorrect ?? null, mc_pass: state.mc.pass ?? null,
     asrsInattention: inatt, asrsHyperImpulsivity: hyper,
     asrsTotal: asrsDone ? inatt + hyper : null,
     asrsPartA: partA, asrsPartAPositive: partA === null ? null : partA >= 4,
@@ -1833,8 +1701,7 @@ function assembleParticipant(stage) {
     age: d.age ?? null, sex: d.sex ?? null, education: d.education ?? null, country: d.country ?? null,
     investing: d.investing ?? null, yearsInvesting: d.yearsInvesting ?? null,
     knowledgeVsAvg: d.knowledgeVsAvg ?? null,
-    finlit1: d.finlit1 ?? null, finlit2: d.finlit2 ?? null, finlit3: d.finlit3 ?? null,
-    finLitScore: finLitScore,
+    finlit2: d.finlit2 ?? null, inflationCorrect: d.finlit2 ? Number(d.finlit2 === "less") : null,
     gambling: d.gambling ?? null, finSituation: d.finSituation ?? null,
     adhdDiagnosis: d.adhdDiagnosis ?? null, adhdMedication: d.adhdMedication ?? null,
     useMe: d.useMe ?? null, useMeReason: d.useMeReason ?? null,
@@ -1906,11 +1773,10 @@ function showResults() {
   const box = document.getElementById("results-box");
   const pct = x => (x >= 0 ? "+" : "") + x.toFixed(2) + "%";
   const amount = computeBonus();
-  const verdict = amount > 0 ? `You earned a ${money(amount)} bonus through Prolific.`
-    : "Your final balance was below the bonus threshold.";
+  const verdict = `Your performance bonus is ${money(amount)} USD.`;
   box.innerHTML =
     `<div class="result-row"><span class="k">Your money at the end (virtual)</span><span class="v">${fmtBalance(pf)} (${pct((pf / 10000 - 1) * 100)})</span></div>
-     <div class="result-row"><span class="k">The market over the game</span><span class="v">${pct((bench / 10000 - 1) * 100)}</span></div>
+     <div class="result-row"><span class="k">Market return</span><span class="v">${pct((bench / 10000 - 1) * 100)}</span></div>
      <div class="result-row"><span class="k">Trades you made</span><span class="v">${state.trades.length}</span></div>
      <p style="margin-top:12px;font-weight:600">${verdict}</p>`;
 }
@@ -1946,7 +1812,7 @@ function afterSave(res) {
 function finish() {
   showResults();
   if (LOCAL_PREVIEW) {
-    document.getElementById("save-status").textContent = "Local preview complete. Responses stayed on this device.";
+    document.getElementById("save-status").textContent = "";
     return;
   }
   if (!CONFIG.DATA_URL) {
@@ -1994,9 +1860,8 @@ function restoreGate() {
   const saved = state.practiceClose;
   if (saved) {
     tick = saved.tick; invested = saved.invested; cash = saved.cash; units = saved.units;
-    if (saved.chartAspect) canvas.style.setProperty("--practice-aspect", saved.chartAspect);
   }
-  practiceBanner.textContent = "Practice chart · Paused";
+  practiceBanner.textContent = "Practice finished";
   tradeBtn.disabled = true; hudInvested = null;
   resizeCanvas(); updateHud(); drawChart();
   if (state.ts.gatePassed) openGateReady();
@@ -2030,7 +1895,6 @@ function restoreProgress() {
     resizeCanvas(); updateHud(); drawChart();
     return true;
   }
-  if (s === "scr-manip") { show("scr-manip"); buildManipCheck(); return true; }
   if (s === "scr-done") {
     show("scr-done"); showResults();
     if (state.completeSent) {                     // already saved: show the code again, do not resend
