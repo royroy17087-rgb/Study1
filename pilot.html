@@ -601,7 +601,7 @@
    4. Fill ETHICS_APPROVAL_NUMBER after approval and confirm the contact details.
    ================================================================ */
 const CONFIG = {
-  STUDY_VERSION: "study1-pilot-v2.4",
+  STUDY_VERSION: "study1-pilot-v2.5",
   PHASE: "pilot",                // pilot copy: data are marked as pilot data and the feedback question is shown
   // Google Apps Script Web App URL (see study1_datasheet.gs):
   DATA_URL: "https://script.google.com/macros/s/AKfycbxZTmVdA1Ju-YtHPJiy19_hgCn9gMQB7_dRDiIJSfKUcxEXhkAyPur1saIk0o9dgSQHsg/exec",
@@ -644,8 +644,9 @@ const CONFIG = {
   START_POSITION: "invested",
 
   // Both returns use the same $10,000 starting balance. One percentage point is $100 virtual.
-  BONUS_RULE: "beat_index_linear_usd",
+  BONUS_RULE: "beat_index_linear_capped_usd",
   BONUS_CENTS_PER_POINT: 10,
+  BONUS_MAX_CENTS: 200,
   BONUS_CURRENCY: "USD",
 
   // ---- Flags and derived measures ----
@@ -776,7 +777,7 @@ if (CONFIG.ETHICS_APPROVAL_NUMBER) {
 }
 const rateUSD = CONFIG.BONUS_CENTS_PER_POINT / 100;
 document.querySelector(".bonus-text").textContent =
-  `We compare your final balance with what you would have if you left your $10,000 invested. Every extra $100 earns you ${money(rateUSD)} in US dollars. For example, an extra $50 earns ${money(rateUSD / 2)}. We round your bonus to the nearest cent.`;
+  `We compare your final balance with what you would have if you left your $10,000 invested. Every extra $100 earns you ${money(rateUSD)} in US dollars. For example, an extra $50 earns ${money(rateUSD / 2)}. We round your bonus to the nearest cent. The maximum bonus is ${money(CONFIG.BONUS_MAX_CENTS / 100)}.`;
 document.getElementById("bonus-example").textContent =
   `For example, if staying invested would leave you with $10,200 and you finish with $10,500, your bonus is ${money(3 * rateUSD)}.`;
 document.querySelectorAll(".practice-duration").forEach(el => el.textContent = PRACTICE_SEC_EFF + " seconds");
@@ -1617,7 +1618,7 @@ function computeBonus() {
   const marginCents = Math.round(state.finalPortfolio * 100) - Math.round(state.benchmarkValue * 100);
   // 10,000 virtual cents equals one percentage point of the $10,000 starting balance.
   const payoutCents = Math.round(Math.max(0, marginCents) * CONFIG.BONUS_CENTS_PER_POINT / 10000);
-  return payoutCents / 100;
+  return Math.min(payoutCents, CONFIG.BONUS_MAX_CENTS) / 100;
 }
 function taskMeasures() {
   const tr = state.trades;
@@ -1681,8 +1682,9 @@ function assembleParticipant(stage) {
     bonusAmount: computeBonus(),
     bonusRule: CONFIG.BONUS_RULE,
     bonusCurrency: CONFIG.BONUS_CURRENCY, bonusCentsPerPercentagePoint: CONFIG.BONUS_CENTS_PER_POINT,
+    bonusMaxCents: CONFIG.BONUS_MAX_CENTS,
     // Legacy parameter order: rate per $100, flat, base, rate per $1000, minimum, maximum, threshold.
-    bonusSettings: [rateUSD, 0, 0, 0, 0, "", 0].join("|"),
+    bonusSettings: [rateUSD, 0, 0, 0, 0, CONFIG.BONUS_MAX_CENTS / 100, 0].join("|"),
     pausedSec: +(state.pausedMs / 1000).toFixed(2),
     nPauses: state.pauses.length,
     nReloads: state.nReloads,
