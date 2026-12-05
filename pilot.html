@@ -244,33 +244,21 @@
   <h1>Decision-Making Study</h1>
   <p class="muted">Information for participants and informed consent</p>
 
-  <h2>What is this study about?</h2>
-  <p>You are invited to take part in a study at Ariel University, Israel. You will play a short game and then complete a few questionnaires about everyday experiences and your background.</p>
+  <h2>What will I do?</h2>
+  <p>We are studying how people make decisions. You will play a short game using virtual money and answer questions about everyday experiences and your background. The study takes about 10 minutes on a desktop or laptop. The game may feel boring or frustrating. Some questions ask about your health, medication, gambling or financial situation. Several personal questions let you choose “Prefer not to say.”</p>
 
-  <h2>What will I be asked to do?</h2>
-  <p>The study takes about <strong>10 minutes</strong> and must be completed on a desktop or
-     laptop computer.</p>
+  <h2>What will I be paid?</h2>
+  <p>You will receive US$2.00 for completing the study. You may earn a performance bonus of up to US$2.00. You cannot lose your own money. Your questionnaire answers and your decision about whether we may use your data do not change your payment.</p>
 
-  <h2>Payment</h2>
-  <p>You will receive the payment listed on Prolific. You may also earn a bonus based on your performance in the game.</p>
+  <h2>Can I stop?</h2>
+  <p>Taking part is voluntary. You can close this window and return the study on Prolific at any time. If you stop before finishing, we will delete your incomplete research records. At the end you can ask us to exclude your data without giving a reason.</p>
 
-  <h2>Risks</h2>
-  <p>Taking part involves answering questions about decision-making, including financial decisions. Several personal questions offer a “Prefer not to say” option. You may stop taking part at any time.</p>
+  <h2>Who can see my information?</h2>
+  <p>We record your game actions, answers, and technical details such as when the task pauses. The browser saves your progress on this device so you can resume. We do not ask for your name. We do not use a camera or microphone. Only the study investigators have access to the research records linked to your Prolific ID. We use the ID to manage participation, withdrawals and payment. After payments are complete, we remove the links to Prolific. We may share a de-identified dataset for research. We report results for groups.</p>
+  <p>We keep your answers confidential. If you tell us about suspected harm to a child or someone unable to protect themselves, we may have to report it by law. Please leave names and other identifying details out of written comments.</p>
 
-  <h2>Confidentiality and your rights</h2>
-  <p>Taking part is entirely voluntary. You may stop at any time by closing this window, without
-     giving a reason. Stopping does not affect your Prolific account, but under Prolific's rules only
-     completed studies are paid. If you stop before the end, the answers you have given are
-     not used in the study and are deleted. Your Prolific ID is recorded only so that your payment
-     and bonus can be processed. We do not collect your name, email address, IP address or any
-     other directly identifying information. Data are stored securely and used for research
-     only. The results may be published in scientific journals or presented at conferences, always for the group as a whole, so that no individual participant can be identified. After payments are made, Prolific
-     IDs are removed, and the anonymous data may be shared with other researchers in an open
-     research repository.</p>
-  <p>The responsible committee is the Ariel University Ethics Committee for non-clinical research with human participants.<span id="ethics-approval"></span> Questions about
-     the study may be sent to the principal investigator, Dr. Maor Shani
-     (<em>maorsha@ariel.ac.il</em>), or to the student researcher, Roy Russo
-     (<em>royroy17087@gmail.com</em>). You can also message us through Prolific.</p>
+  <h2>Questions or concerns</h2>
+  <p>At Ariel University, Dr. Maor Shani leads this study (maorsha@ariel.ac.il) and Roy Russo is the student researcher (royroy17087@gmail.com). You can also contact us through Prolific. The responsible committee is the Ariel University Ethics Committee for non-clinical research with human participants.<span id="ethics-approval"></span> If these questions cause distress, you can call or text 988 in the US for free, confidential support.</p>
 
   <label class="check">
     <input type="checkbox" id="consent-check">
@@ -279,6 +267,7 @@
   </label>
   <button class="primary" id="consent-btn" disabled>Begin the study</button>
   <button class="secondary" id="decline-btn" type="button">I do not want to take part</button>
+  <button class="secondary" type="button" data-consent-copy>Save a copy of the consent information</button>
 </section>
 
 <!-- ============ 1b. DECLINED ============ -->
@@ -582,7 +571,11 @@
   <div id="results-box"></div>
 
   <h2>About this study</h2>
-  <p>We are studying how people with and without ADHD symptoms make trading decisions. Everyone saw the same simulated market prices.</p>
+  <p>We are studying whether people who report more ADHD symptoms trade more often or finish with different balances. Everyone saw the same simulated prices, including periods when prices rose, fell, or changed little. We described the task in general terms at the beginning so that knowing the prediction would not influence how you traded.</p>
+  <h2>Your data and payment</h2>
+  <p>If you asked us to exclude your data, we will remove your answers and trading records from the research dataset. You will still receive your payment and any bonus you earned. If you change your mind after leaving this page, message us on Prolific as soon as possible. Once payments are complete and we have removed the links to Prolific, we can no longer find your record.</p>
+  <p>For a question about the study, message us on Prolific or email Dr. Maor Shani (maorsha@ariel.ac.il) or Roy Russo (royroy17087@gmail.com). If you used a shared computer, you can clear this site’s stored data in your browser after returning to Prolific.</p>
+  <button class="secondary" type="button" data-consent-copy>Save a copy of the consent information</button>
 </section>
 
 </div>
@@ -601,7 +594,7 @@
    4. Fill ETHICS_APPROVAL_NUMBER after approval and confirm the contact details.
    ================================================================ */
 const CONFIG = {
-  STUDY_VERSION: "study1-pilot-v2.5",
+  STUDY_VERSION: "study1-pilot-v2.6",
   PHASE: "pilot",                // pilot copy: data are marked as pilot data and the feedback question is shown
   // Google Apps Script Web App URL (see study1_datasheet.gs):
   DATA_URL: "https://script.google.com/macros/s/AKfycbxZTmVdA1Ju-YtHPJiy19_hgCn9gMQB7_dRDiIJSfKUcxEXhkAyPur1saIk0o9dgSQHsg/exec",
@@ -878,6 +871,18 @@ if (PHASE === "pilot") document.getElementById("pilot-wrap").classList.remove("h
 /* ================================================================
    1. Consent
    ================================================================ */
+// The copy contains the information sheet only, with no answers or identifiers.
+document.querySelectorAll("[data-consent-copy]").forEach(button => {
+  button.addEventListener("click", () => {
+    const bits = Array.from(document.querySelectorAll("#scr-consent .eyebrow, #scr-consent h1, #scr-consent h2, #scr-consent p, #scr-consent .check span"))
+      .map(el => el.textContent.replace(/\s+/g, " ").trim());
+    const url = URL.createObjectURL(new Blob([bits.join("\n\n") + "\n"], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url; link.download = "Decision-Making-Study-consent.txt";
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  });
+});
 const consentCheck = document.getElementById("consent-check");
 const consentBtn = document.getElementById("consent-btn");
 consentCheck.addEventListener("change", () => consentBtn.disabled = !consentCheck.checked);
